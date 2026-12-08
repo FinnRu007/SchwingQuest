@@ -225,7 +225,7 @@
   const KEYMAP = { a: 'left', arrowleft: 'left', d: 'right', arrowright: 'right', w: 'jump', arrowup: 'jump', ' ': 'jump', e: 'use', enter: 'use', s: 'down', arrowdown: 'down' };
   function onKey(e, down) {
     if (!G || !G.running) return;
-    if (G.overlay) return; // Eingaben gehören dem Aufgabenfenster
+    if (G.overlay) { if (e.key === 'Escape' && down) { const r = G.overlayEl.querySelector('.retreat'); if (r) r.click(); } return; } // Eingaben gehören dem Aufgabenfenster
     if (e.key === 'Escape' && down) { pause(!G.paused); return; }
     if ((e.key === 'n' || e.key === 'N') && down) { notebook(); return; }
     const k = KEYMAP[e.key.toLowerCase()];
@@ -445,14 +445,49 @@
   /* ---------- Aufgaben im Level ---------- */
   function solve(e) { G.save.solved[e.id] = true; e.gone = e.type !== 'lever' && e.type !== 'camp'; S.save(); }
   function fightEnemy(e, stomp) {
-    task({
-      title: e.icon + ' ' + e.name, sub: stomp ? 'Volltreffer von oben! Beantworte die Frage, um ihn zu besiegen. Ein Fehler kostet nichts.' : 'Der Gegner stellt dich. Richtig: er ist besiegt. Falsch: du verlierst Lebenspunkte.',
-      types: ['mc', 'tf', 'graph'], easy: e.easy, noPenalty: stomp, dmg: 10,
-      onResult: (ok) => {
-        if (ok) { burst(e.x + e.w / 2, e.y + e.h / 2, '#f2c14e'); G.save.coins += 3; solve(e); }
-        else { e.stun = 0; const p = G.p; p.vx = (p.x < e.x ? -1 : 1) * 380; p.vy = -300; p.inv = 1.2; e.vx = (p.x < e.x ? 1 : -1) * Math.abs(e.vx); }
-      }
-    });
+    if (!e.maxHp) { e.maxHp = e.easy ? 20 : 32; e.hp = e.maxHp; }
+    let streak = 0;
+    const freeFirst = stomp;
+    if (stomp) { e.hp -= 8; burst(e.x + e.w / 2, e.y, '#f2c14e', 10); }
+    const arena = el('div', { class: 'battle-arena' });
+    const drawArena = (hitEnemy, hitPlayer) => {
+      U.clear(arena);
+      const pBar = Math.max(0, G.save.hp) / G.maxHp * 100, eBar = Math.max(0, e.hp) / e.maxHp * 100;
+      arena.appendChild(el('div', { class: 'ba-side' + (hitPlayer ? ' shake' : '') }, el('div', { class: 'ba-icon', text: '🧑‍🎓' }), el('div', { class: 'ba-name', text: 'Du' }),
+        el('div', { class: 'hpbar player' }, el('div', { class: 'hpfill', style: { width: pBar + '%' } }), el('span', { class: 'hptext', text: Math.max(0, Math.round(G.save.hp)) + ' / ' + G.maxHp })),
+        el('div', { class: 'small muted', text: '🔥 Serie ' + streak + ' · 🎲 ' + G.save.jokers })));
+      arena.appendChild(el('div', { class: 'ba-vs', text: '⚔️' }));
+      arena.appendChild(el('div', { class: 'ba-side' + (hitEnemy ? ' shake' : '') }, el('div', { class: 'ba-icon enemy', text: e.icon }), el('div', { class: 'ba-name', text: e.name }),
+        el('div', { class: 'hpbar enemy' }, el('div', { class: 'hpfill', style: { width: eBar + '%' } }), el('span', { class: 'hptext', text: Math.max(0, Math.round(e.hp)) + ' / ' + e.maxHp }))));
+    };
+    const round = (first) => {
+      drawArena();
+      task({
+        title: e.icon + ' Kampf: ' + e.name,
+        sub: first && freeFirst ? 'Volltreffer von oben! Der erste Fehler in diesem Kampf kostet nichts.' : 'Jede richtige Antwort ist ein Treffer, jede falsche trifft dich.',
+        header: () => arena,
+        types: ['mc', 'tf', 'graph', 'ms'], easy: e.easy, noPenalty: first && freeFirst, dmg: 9, retreat: true,
+        onAnswered: (ok, info) => {
+          if (ok) {
+            streak++;
+            const crit = Math.random() < G.st.crit;
+            let d = (G.st.baseDmg + G.save.runes) * (TYPE_MULT[info.type] || 1) * (1 + Math.max(0, streak - 1) * G.st.streakBonus) * (crit ? G.st.critMult : 1);
+            d = Math.round(d); e.hp -= d; drawArena(true, false);
+            return (crit ? '💥 Kritisch! ' : '⚔️ ') + '−' + d + ' für ' + e.name;
+          }
+          streak = 0; drawArena(false, true);
+          return '';
+        },
+        nextLabel: () => (e.hp <= 0 ? '🏆 Sieg! Weiter ➜' : G.save.hp <= 0 ? 'Weiter' : 'Nächste Runde ➜'),
+        onRetreat: () => { const p = G.p; p.vx = (p.x < e.x ? -1 : 1) * 380; p.vy = -300; p.inv = 1.6; e.vx = (p.x < e.x ? 1 : -1) * Math.abs(e.vx); say('↩ Rückzug! Der Gegner wartet auf dich.', 2.2); },
+        onResult: () => {
+          if (e.hp <= 0) { burst(e.x + e.w / 2, e.y + e.h / 2, '#f2c14e', 24); G.save.coins += e.easy ? 2 : 4; solve(e); say('🏆 ' + e.name + ' besiegt!', 2); return; }
+          if (G.save.hp <= 0) return;
+          setTimeout(() => { if (!G.overlay) round(false); }, 20);
+        }
+      });
+    };
+    round(true);
   }
   function gateTask(e) {
     task({
@@ -583,8 +618,17 @@
     G.keys = {};
     const box = el('div', { class: 'adv-task' });
     const ti = C.topicInfo(t.topic);
-    box.appendChild(el('div', { class: 'adv-task-title', html: o.title }));
+    let answeredYet = false;
+    const retreatBtn = o.retreat === false ? null : el('button', { class: 'btn small ghost retreat', text: '↩ Zurückziehen', title: 'Aufgabe abbrechen und zurück ins Level' + (o.dmg && !o.noPenalty ? ' (kostet 3 LP)' : '') });
+    if (retreatBtn) retreatBtn.addEventListener('click', () => {
+      if (answeredYet) return;
+      closeOverlay();
+      if (o.dmg && !o.noPenalty) { G.save.hp -= Math.max(1, 3 - 0); S.save(); }
+      if (o.onRetreat) o.onRetreat();
+    });
+    box.appendChild(el('div', { class: 'adv-head' }, el('div', { class: 'adv-task-title', html: o.title }), retreatBtn));
     box.appendChild(el('div', { class: 'muted small', text: o.sub }));
+    if (o.header) box.appendChild(o.header());
     box.appendChild(el('div', { class: 'task-meta' }, el('span', { class: 'chip type', text: SQ.tasks.typeIcons[t.type] + ' ' + SQ.tasks.typeNames[t.type] }), el('span', { class: 'chip', text: ti.name }), picked.echo ? el('span', { class: 'chip echo', text: '🔁 Echo aus Welt ' + ti.world }) : null, o.easy ? el('span', { class: 'chip', text: '🌱 Einstieg' }) : null));
     const body = el('div', { class: 'task-body' });
     const fb = el('div', { class: 'fb-wrap' });
@@ -598,6 +642,8 @@
       onAnswer: (result) => { try { handle(result); } catch (err) { console.error(err); const b = el('button', { class: 'btn primary big', text: 'Weiter spielen ➜', onclick: () => { closeOverlay(); o.onResult(!!result.correct, { type: t.type }); } }); box.appendChild(el('div', { class: 'adv-sticky' }, b)); } }
     });
     function handle(result) {
+        answeredYet = true;
+        if (retreatBtn) retreatBtn.remove();
         if (result.parts) result.parts.forEach((q) => S.record(q.topic, null, q.correct)); else S.record(t.topic, t.tplId, result.correct);
         save.answered++; if (result.correct) save.correct++;
         const xp = S.gainXp(Math.round((result.correct ? TYPE_XP[t.type] : 2) * (picked.echo ? 1.5 : 1) * (result.helped ? 0.5 : 1)));
@@ -607,11 +653,13 @@
         else if (!o.noPenalty) { const d = hurt(o.dmg || 8, 'answer'); extra += ' · −' + d + ' LP'; }
         if (xp.ups) { extra += ' · ⭐ LEVEL UP!'; U.toast('⭐ Level ' + S.data.level + '! Ein neuer Skillpunkt wartet im Skilltree.', 'gold'); }
         S.save();
+        const more = o.onAnswered ? o.onAnswered(result.correct, { type: t.type }) : '';
+        if (more) extra = more + ' · ' + extra;
         const close = () => { closeOverlay(); o.onResult(result.correct, { type: t.type }); if (G.save.hp <= 0 && !G.overlay) faint(); };
         if (o.noFeedback) { setTimeout(close, 300); return; }
         const f = SQ.tasks.feedback(t, result, extra);
         fb.appendChild(f);
-        const btn = el('button', { class: 'btn primary big', text: 'Weiter spielen ➜ (Enter)', onclick: close });
+        const btn = el('button', { class: 'btn primary big', text: (o.nextLabel ? o.nextLabel() : 'Weiter spielen ➜') + ' (Enter)', onclick: close });
         // Weiter-Knopf immer sichtbar am unteren Rand, egal wie lang die Aufgabe ist
         box.appendChild(el('div', { class: 'adv-sticky' }, el('span', { class: 'small', html: result.correct ? '✅ Richtig' : '❌ Falsch' }), btn));
         setTimeout(() => { btn.focus(); f.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60);

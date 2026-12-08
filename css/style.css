@@ -325,6 +325,13 @@ b { color: #fff; }
 .adv-task { background: var(--panel); border: 1px solid rgba(242, 193, 78, 0.5); border-radius: var(--radius); padding: 1em 1.2em; width: min(820px, 100%); box-shadow: var(--shadow); margin: auto 0; }
 .adv-sticky { position: sticky; bottom: -1em; margin: 0.8em -1.2em -1em; padding: 0.7em 1.2em; background: rgba(30, 35, 66, 0.97); border-top: 1px solid rgba(242, 193, 78, 0.5); border-radius: 0 0 var(--radius) var(--radius); display: flex; justify-content: space-between; align-items: center; gap: 1em; }
 .adv-sticky .btn.big { margin-top: 0; }
+.adv-head { display: flex; justify-content: space-between; align-items: center; gap: 1em; }
+.battle-arena { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0.8em; align-items: center; background: linear-gradient(180deg, #232850, #1a1e3c); border-radius: 12px; padding: 0.7em; margin: 0.6em 0; border: 1px solid var(--line); }
+.ba-side { text-align: center; }
+.ba-icon { font-size: 2.6em; line-height: 1.1; }
+.ba-icon.enemy { animation: bob 2.4s ease-in-out infinite; }
+.ba-name { font-weight: 700; }
+.ba-vs { font-size: 1.4em; opacity: 0.7; }
 .adv-task-title { font-family: Georgia, serif; font-size: 1.35em; font-weight: 700; color: var(--gold); }
 .adv-task .task-meta { margin-top: 0.5em; }
 .adv-task .sim-scene, .adv-task .sim-plot { height: 160px; }
