@@ -241,43 +241,68 @@ SQ.inhalt = [
     world: 'Räuberwald', icon: '🌲', boss: 'Der Räuberkönig', bossIcon: '🦊',
     summary: 'Volterra-Lotka-System (Räuber/Beute), Gleichgewichtslagen und Isoklinen, SIRS Modell, Berechnung von Phasenkurven über dx₂/dx₁ = f₂/f₁.',
     topics: [
-      { id: 'volterra', name: 'Volterra-Lotka-System', summary: 'Ḃ = αB − βRB, Ṙ = δBR − γR. Periodische Änderung um ein natürliches Gleichgewicht.' },
-      { id: 'ggw_vl', name: 'Gleichgewichte und Isoklinen', summary: 'Aus f = 0: (0, 0) und (γ/δ, α/β). Isoklinen ẋ₁ = 0 bzw. ẋ₂ = 0 schneiden sich nur in singulären Punkten.' },
-      { id: 'sirs', name: 'SIRS Modell', summary: 'Ṡ = −αSI/N + γR, İ = αSI/N − βI, Ṙ = βI − γR, N = S + I + R konstant.' },
-      { id: 'phasenkurven', name: 'Berechnung von Phasenkurven', summary: 'dx₂/dx₁ = f₂/f₁ = g(x₁, x₂) ergibt eine DGL für die Phasenkurve.' }
+      { id: 'volterra', name: 'Volterra-Lotka-System', summary: '$\\dot B = \\alpha B - \\beta R B$, $\\dot R = \\delta B R - \\gamma R$. Periodische Schwingung um ein natürliches Gleichgewicht.' },
+      { id: 'ggw_vl', name: 'Gleichgewichte und Isoklinen', summary: 'Aus $\\mathbf f = 0$: $(0,0)$ und $(\\gamma/\\delta,\\ \\alpha/\\beta)$. Isoklinen $\\dot x_1 = 0$ bzw. $\\dot x_2 = 0$.' },
+      { id: 'sirs', name: 'SIRS Modell', summary: '$\\dot S = -\\alpha\\frac{S}{N}I + \\gamma R$, $\\dot I = \\alpha\\frac{S}{N}I - \\beta I$, $\\dot R = \\beta I - \\gamma R$.' },
+      { id: 'phasenkurven', name: 'Berechnung von Phasenkurven', summary: '$\\dfrac{dx_2}{dx_1} = \\dfrac{f_2}{f_1}$ ergibt eine DGL für die Phasenkurve.' }
     ],
+    nudges: {
+      volterra: 'Welcher Term lässt die Beute wachsen, welcher dezimiert sie? Und wovon lebt der Räuber?',
+      ggw_vl: 'Im Gleichgewicht ändert sich nichts: beide Änderungsraten müssen null sein. Klammere $B$ bzw. $R$ aus.',
+      sirs: 'Wer wird krank, wer wird gesund, wer verliert seine Immunität? Im Gleichgewicht heben sich die Ströme auf.',
+      phasenkurven: 'Teile die zweite Zustandsgleichung durch die erste. Dann fällt die Zeit heraus.'
+    },
+    lessons: {
+      volterra: '<p>Das <b>Volterra-Lotka-System</b> beschreibt Räuber $R$ und Beute $B$:</p>$$\\dot B = \\alpha B - \\beta R B, \\qquad \\dot R = \\delta B R - \\gamma R$$' +
+        '<ul><li>$\\alpha B$: natürliche Vermehrung der Beute</li><li>$\\beta R B$: Beute wird von Räubern gefressen</li><li>$\\delta B R$: Räuber vermehren sich durch Futter</li><li>$\\gamma R$: Räuber sterben natürlich</li></ul>' +
+        '<p>Kreislauf: mehr Räuber → weniger Beute → weniger Räuber → mehr Beute. Das ist eine <b>Schwingung</b> um ein natürliches Gleichgewicht. Ohne Räuber wächst die Beute unbegrenzt, ohne Beute sterben die Räuber aus.</p>',
+      ggw_vl: '<p>Gleichgewicht heißt $\\dot{\\mathbf x} = \\mathbf f(\\mathbf x) = 0$. Beim Volterra-Lotka-System:</p>$$B(\\alpha - \\beta R) = 0, \\qquad R(\\delta B - \\gamma) = 0$$' +
+        '<p>Zwei Lösungen: $(0, 0)$ und $\\left(B_G, R_G\\right) = \\left(\\dfrac{\\gamma}{\\delta},\\ \\dfrac{\\alpha}{\\beta}\\right)$.</p>' +
+        '<p><b>Isoklinen</b> sind Linien, auf denen eine Änderungsrate null ist: auf $R = \\alpha/\\beta$ ist $\\dot B = 0$ (Kurve läuft senkrecht), auf $B = \\gamma/\\delta$ ist $\\dot R = 0$ (Kurve läuft waagerecht). Isoklinen schneiden sich nur in singulären Punkten.</p>' +
+        '<p>Richtung: Für $R > \\alpha/\\beta$ nimmt die Beute ab, für $B > \\gamma/\\delta$ nehmen die Räuber zu. Ein Punkt ist <b>regulär</b>, wenn $|\\mathbf v| = \\sqrt{f_1^2 + f_2^2} > 0$.</p>',
+      sirs: '<p>Das <b>SIRS Modell</b> teilt eine Bevölkerung $N = S + I + R$ in Infizierbare $S$, Infizierte $I$ und Genesene $R$:</p>$$\\dot S = -\\alpha\\frac{S}{N}I + \\gamma R,\\quad \\dot I = \\alpha\\frac{S}{N}I - \\beta I,\\quad \\dot R = \\beta I - \\gamma R$$' +
+        '<ul><li>$\\alpha$: Ansteckungsrate, $\\beta$: Genesungsrate, $\\gamma$: Verlust der Immunität (klein = lange Immunität)</li><li>$N$ bleibt konstant, weil sich alle Ströme aufheben</li></ul>' +
+        '<p>Gleichgewichte: trivial $I_G = 0$, $S_G = N$. Endemisch: $$S_G = \\frac{\\beta}{\\alpha}N,\\quad I_G = \\frac{N\\gamma(\\alpha - \\beta)}{\\alpha(\\beta + \\gamma)},\\quad R_G = \\frac{N\\beta(\\alpha - \\beta)}{\\alpha(\\beta + \\gamma)}$$ Das endemische Gleichgewicht gibt es nur für $\\alpha > \\beta$.</p>',
+      phasenkurven: '<p>Teilt man die Zustandsgleichungen, verschwindet die Zeit:</p>$$\\frac{dx_2}{dx_1} = \\frac{f_2(x_1, x_2)}{f_1(x_1, x_2)}$$' +
+        '<ul><li>Freie Masse $m\\ddot x = 0$: $x_2 = C$, waagerechte Linien</li><li>Gedämpfte Masse $m\\ddot x + b\\dot x = 0$: $\\dfrac{dx_2}{dx_1} = -\\dfrac{b}{m}$, also Geraden $x_2 = -\\dfrac{b}{m}x_1 + C$. Die Masse bleibt bei $x_2 = 0$ stehen.</li><li>Ungedämpfter Schwinger: $\\dfrac{dx_2}{dx_1} = -\\omega^2\\dfrac{x_1}{x_2}$ ergibt $x_2^2 + \\omega^2 x_1^2 = C^2$ (Ellipsen)</li></ul>' +
+        '<p class="muted">Beim gedämpften Schwinger lässt sich die DGL nicht mehr geschlossen lösen, dann numerisch.</p>'
+    },
     formulas: [
-      { topic: 'volterra', name: 'Volterra-Lotka', f: 'ẋ₁ = αx₁ − βx₁x₂,   ẋ₂ = −γx₂ + δx₁x₂', tex: '\\dot x_1 = \\alpha x_1 - \\beta x_1 x_2,\\quad \\dot x_2 = -\\gamma x_2 + \\delta x_1 x_2' },
-      { topic: 'ggw_vl', name: 'Gleichgewichte VL', f: 'x_G1 = (0, 0),   x_G2 = (γ/δ, α/β)', tex: '\\mathbf x_{G1} = (0,0),\\quad \\mathbf x_{G2} = \\left(\\frac{\\gamma}{\\delta}, \\frac{\\alpha}{\\beta}\\right)' },
-      { topic: 'ggw_vl', name: 'Betrag Geschwindigkeitsfeld', f: '|v| = √(f₁² + f₂² + … + fₙ²)', tex: '|\\mathbf v| = \\sqrt{f_1^2 + f_2^2 + \\dots + f_n^2}', note: 'regulär wenn |v| > 0' },
-      { topic: 'sirs', name: 'SIRS Gleichungen', f: 'Ṡ = −αSI/N + γR,   İ = αSI/N − βI,   Ṙ = βI − γR', tex: '\\dot S = -\\alpha\\frac{S}{N}I + \\gamma R,\\quad \\dot I = \\alpha\\frac{S}{N}I - \\beta I,\\quad \\dot R = \\beta I - \\gamma R' },
-      { topic: 'sirs', name: 'SIRS Gleichgewicht', f: 'S_G = (β/α)N,   I_G = Nγ(α − β)/(α(β + γ)),   R_G = Nβ(α − β)/(α(β + γ))', tex: 'S_G = \\frac{\\beta}{\\alpha}N,\\quad I_G = \\frac{N\\gamma(\\alpha-\\beta)}{\\alpha(\\beta+\\gamma)},\\quad R_G = \\frac{N\\beta(\\alpha-\\beta)}{\\alpha(\\beta+\\gamma)}' },
-      { topic: 'phasenkurven', name: 'Phasenkurven DGL', f: 'dx₂/dx₁ = f₂(x₁, x₂)/f₁(x₁, x₂)', tex: '\\frac{dx_2}{dx_1} = \\frac{f_2(x_1,x_2)}{f_1(x_1,x_2)}' },
-      { topic: 'phasenkurven', name: 'Ungebundene Masse', f: 'm·ẍ = 0  →  x₂ = C', tex: 'm\\ddot x = 0 \\;\\Rightarrow\\; x_2 = C' },
-      { topic: 'phasenkurven', name: 'Gedämpfte Masse', f: 'm·ẍ + b·ẋ = 0  →  x₂ = −(b/m)x₁ + C', tex: 'm\\ddot x + b\\dot x = 0 \\;\\Rightarrow\\; x_2 = -\\frac{b}{m}x_1 + C' },
-      { topic: 'phasenkurven', name: 'Ungedämpfter EMS', f: 'x₂² + ω²x₁² = C²', tex: 'x_2^2 + \\omega^2 x_1^2 = C^2' }
+      { topic: 'volterra', name: 'Volterra-Lotka', tex: '\\dot x_1 = \\alpha x_1 - \\beta x_1 x_2,\\quad \\dot x_2 = -\\gamma x_2 + \\delta x_1 x_2' },
+      { topic: 'ggw_vl', name: 'Gleichgewichte VL', tex: '\\mathbf x_{G1} = (0,0),\\quad \\mathbf x_{G2} = \\left(\\frac{\\gamma}{\\delta}, \\frac{\\alpha}{\\beta}\\right)' },
+      { topic: 'ggw_vl', name: 'Betrag Geschwindigkeitsfeld', tex: '|\\mathbf v| = \\sqrt{f_1^2 + f_2^2 + \\dots + f_n^2}' },
+      { topic: 'sirs', name: 'SIRS Gleichungen', tex: '\\dot S = -\\alpha\\frac{S}{N}I + \\gamma R,\\quad \\dot I = \\alpha\\frac{S}{N}I - \\beta I,\\quad \\dot R = \\beta I - \\gamma R' },
+      { topic: 'sirs', name: 'SIRS Gleichgewicht', tex: 'S_G = \\frac{\\beta}{\\alpha}N,\\quad I_G = \\frac{N\\gamma(\\alpha-\\beta)}{\\alpha(\\beta+\\gamma)},\\quad R_G = \\frac{N\\beta(\\alpha-\\beta)}{\\alpha(\\beta+\\gamma)}' },
+      { topic: 'phasenkurven', name: 'Phasenkurven DGL', tex: '\\frac{dx_2}{dx_1} = \\frac{f_2(x_1,x_2)}{f_1(x_1,x_2)}' },
+      { topic: 'phasenkurven', name: 'Gedämpfte Masse', tex: 'x_2 = -\\frac{b}{m}x_1 + C' },
+      { topic: 'phasenkurven', name: 'Ungedämpfter EMS', tex: 'x_2^2 + \\omega^2 x_1^2 = C^2' }
     ],
     cards: [
-      { topic: 'volterra', front: 'Wie lauten die Volterra-Lotka-Gleichungen und was bedeuten die Terme?', back: 'Ḃ = <b>αB</b> (Vermehrung) − <b>βRB</b> (Dezimierung durch Räuber)<br>Ṙ = <b>δBR</b> (Futtervorrat) − <b>γR</b> (natürliches Aussterben)' },
-      { topic: 'ggw_vl', front: 'Welche Gleichgewichtslagen hat das Volterra-Lotka-System?', back: '(0, 0) und <b>(γ/δ, α/β)</b>, also B = γ/δ und R = α/β.' },
-      { topic: 'ggw_vl', front: 'Was sind Isoklinen?', back: 'Linien mit festem Anstieg der Phasenkurven, z.B. ẋ₁ = 0 oder ẋ₂ = 0. Sie können sich nur in singulären Punkten schneiden.' },
-      { topic: 'sirs', front: 'Was bedeuten S, I, R und die Parameter α, β, γ im SIRS Modell?', back: 'S infizierbar, I infiziert, R genesen. α Ansteckungsrate, β Genesungsrate, γ Entimmunisierungsrate (kleines γ = lange Immunität).' },
-      { topic: 'sirs', front: 'Wie lautet das triviale Gleichgewicht des SIRS Modells?', back: 'I_G = 0, R_G = 0, S_G = N (niemand infiziert).' },
-      { topic: 'phasenkurven', front: 'Wie berechnet man Phasenkurven ohne Zeit?', back: 'Division der beiden Zustandsgleichungen: <b>dx₂/dx₁ = f₂/f₁</b>. Das ist eine DGL erster Ordnung für x₂(x₁).' },
-      { topic: 'phasenkurven', front: 'Welche Phasenkurven hat eine nur gedämpfte Masse m·ẍ + b·ẋ = 0?', back: 'Geraden <b>x₂ = −(b/m)x₁ + C</b>, die auf der x₁ Achse enden. Jeder Punkt der x₁ Achse ist Ruhelage.' }
+      { topic: 'volterra', front: 'Was bedeuten die Terme im Volterra-Lotka-System?', back: '$\\alpha B$ Vermehrung, $\\beta R B$ Dezimierung durch Räuber, $\\delta B R$ Futtervorrat, $\\gamma R$ natürliches Aussterben.' },
+      { topic: 'ggw_vl', front: 'Welche Gleichgewichtslagen hat das Volterra-Lotka-System?', back: '$(0,0)$ und $(\\gamma/\\delta,\\ \\alpha/\\beta)$.' },
+      { topic: 'ggw_vl', front: 'Was sind Isoklinen?', back: 'Linien mit festem Anstieg der Phasenkurven, z.B. $\\dot x_1 = 0$ oder $\\dot x_2 = 0$. Sie schneiden sich nur in singulären Punkten.' },
+      { topic: 'sirs', front: 'Wie lautet das endemische Gleichgewicht im SIRS Modell?', back: '$S_G = \\frac{\\beta}{\\alpha}N$, $I_G = \\frac{N\\gamma(\\alpha-\\beta)}{\\alpha(\\beta+\\gamma)}$, $R_G = N - S_G - I_G$.' },
+      { topic: 'phasenkurven', front: 'Wie berechnet man Phasenkurven ohne Zeit?', back: '$\\dfrac{dx_2}{dx_1} = \\dfrac{f_2}{f_1}$ lösen.' }
+    ],
+    multi: [
+      { topic: 'volterra', q: 'Welche Aussagen zum Volterra-Lotka-System stimmen?', right: ['Ohne Räuber wächst die Beute unbegrenzt', 'Ohne Beute sterben die Räuber aus', 'Um das nichttriviale Gleichgewicht laufen geschlossene Kurven'], wrong: ['Alle Trajektorien laufen nach $(0,0)$', 'Die Populationen werden immer konstant', 'Räuber und Beute ändern sich nie gleichzeitig'] },
+      { topic: 'sirs', q: 'Was gilt im SIRS Modell?', right: ['$S + I + R = N$ bleibt konstant', 'Kleines $\\gamma$ bedeutet lange Immunität', 'Für $\\alpha < \\beta$ stirbt die Infektion aus'], wrong: ['$N$ wächst mit der Zeit', '$\\gamma$ ist die Ansteckungsrate', 'Es gibt immer ein endemisches Gleichgewicht'] },
+      { topic: 'phasenkurven', q: 'Welche Phasenkurven sind richtig zugeordnet?', right: ['Freie Masse: waagerechte Geraden', 'Nur gedämpfte Masse: fallende Geraden mit Steigung $-b/m$', 'Ungedämpfter Schwinger: Ellipsen'], wrong: ['Freie Masse: Ellipsen', 'Gedämpfte Masse: Kreise', 'Ungedämpfter Schwinger: Geraden'] }
     ],
     statements: [
-      { topic: 'volterra', text: 'Die Lösung um das stabile Gleichgewicht des Volterra-Lotka-Systems ist periodisch.', correct: true },
-      { topic: 'volterra', text: 'Alle Trajektorien des Volterra-Lotka-Systems laufen in den Punkt (0, 0).', correct: false, why: 'Sie umlaufen das Gleichgewicht (γ/δ, α/β) periodisch.' },
-      { topic: 'volterra', text: 'Ohne Räuber (R = 0) wächst die Beutepopulation unbegrenzt.', correct: true },
+      { topic: 'volterra', text: 'Die Lösung um das nichttriviale Gleichgewicht des Volterra-Lotka-Systems ist periodisch.', correct: true },
+      { topic: 'volterra', text: 'Alle Trajektorien des Volterra-Lotka-Systems laufen in den Punkt $(0, 0)$.', correct: false, why: 'Sie umlaufen das Gleichgewicht $(\\gamma/\\delta, \\alpha/\\beta)$.' },
+      { topic: 'volterra', text: 'Die Änderung der Zustandsgrößen nimmt mit dem Abstand zum Gleichgewicht zu.', correct: true },
+      { topic: 'volterra', text: 'Außerhalb des Gleichgewichts ändert sich immer nur eine der beiden Populationen.', correct: false, why: 'Im Allgemeinen ändern sich beide, nur auf den Isoklinen ist eine Rate null.' },
       { topic: 'ggw_vl', text: 'Isoklinen können sich nur in singulären Punkten schneiden.', correct: true },
-      { topic: 'ggw_vl', text: 'Ein Punkt ist regulär, wenn der Betrag des Geschwindigkeitsfeldes null ist.', correct: false, why: 'Regulär: |v| > 0. |v| = 0 ist ein singulärer Punkt.' },
-      { topic: 'sirs', text: 'Im SIRS Modell ist die Gesamtbevölkerung N konstant.', correct: true },
-      { topic: 'sirs', text: 'Eine kleine Entimmunisierungsrate γ bedeutet eine kurze Immunität.', correct: false, why: 'Kleines γ heißt lange Immunität.' },
-      { topic: 'phasenkurven', text: 'Die Phasenkurven der ungebundenen Masse sind waagerechte Geraden x₂ = C.', correct: true }
+      { topic: 'ggw_vl', text: 'Ein Punkt ist regulär, wenn der Betrag des Geschwindigkeitsfeldes null ist.', correct: false, why: 'Regulär: $|\\mathbf v| > 0$.' },
+      { topic: 'sirs', text: 'Im SIRS Modell ist die Gesamtbevölkerung $N$ konstant.', correct: true },
+      { topic: 'sirs', text: 'Eine kleine Entimmunisierungsrate $\\gamma$ bedeutet eine kurze Immunität.', correct: false, why: 'Kleines $\\gamma$: lange Immunität.' },
+      { topic: 'phasenkurven', text: 'Die Phasenkurven der ungebundenen Masse sind waagerechte Geraden $x_2 = C$.', correct: true },
+      { topic: 'phasenkurven', text: 'Beim gedämpften Einmassenschwinger lässt sich die Phasenkurven-DGL immer geschlossen lösen.', correct: false, why: 'Im Allgemeinen nur numerisch.' }
     ],
     mcq: [
-      { topic: 'ggw_vl', q: 'Wo liegt das nichttriviale Gleichgewicht des Volterra-Lotka-Systems (x₁ = Beute, x₂ = Räuber)?', options: ['(γ/δ, α/β)', '(α/β, γ/δ)', '(δ/γ, β/α)', '(0, α/β)'] }
+      { topic: 'ggw_vl', q: 'Wo liegt das nichttriviale Gleichgewicht ($x_1$ = Beute, $x_2$ = Räuber)?', options: ['$(\\gamma/\\delta,\\ \\alpha/\\beta)$', '$(\\alpha/\\beta,\\ \\gamma/\\delta)$', '$(\\delta/\\gamma,\\ \\beta/\\alpha)$', '$(0,\\ \\alpha/\\beta)$'] }
     ]
   },
   /* ===================================================================== */
@@ -286,39 +311,62 @@ SQ.inhalt = [
     world: 'Eigenwert-Gipfel', icon: '🏔️', boss: 'Der Jacobi-Titan', bossIcon: '🧊',
     summary: 'Koordinatentransformation an singulären Punkten, Taylor Linearisierung, Jacobi-Matrix, Eigenwerte und Stabilität. Beispiele: EMS mit nichtlinearen Kennlinien, Volterra-Lotka, SIRS, Bremssystem.',
     topics: [
-      { id: 'linearisierung', name: 'Linearisierung', summary: 'ξ = x − x_G, Taylorreihe bis 1. Ordnung, ξ̇ = J(x_G)·ξ.' },
-      { id: 'jacobi', name: 'Jacobi-Matrix', summary: 'J = ∂f/∂x am Gleichgewichtspunkt ausgewertet.' },
-      { id: 'eigenwerte', name: 'Eigenwerte und Stabilität', summary: 'det(J − λE) = 0. Alle Re(λ) < 0: stabil. Ein Re(λ) > 0: instabil. Re = 0: grenzstabil, Linearisierung allein nicht eindeutig.' },
-      { id: 'beispiele4', name: 'Beispiele', summary: 'EMS mit nichtlinearen Kennlinien (3 Gleichgewichte), Volterra-Lotka (Sattel und Zentrum), SIRS, Bremsenquietschen.' }
+      { id: 'linearisierung', name: 'Linearisierung', summary: '$\\boldsymbol\\xi = \\mathbf x - \\mathbf x_G$, Taylorreihe bis 1. Ordnung: $\\dot{\\boldsymbol\\xi} = \\mathbf J(\\mathbf x_G)\\boldsymbol\\xi$.' },
+      { id: 'jacobi', name: 'Jacobi-Matrix', summary: '$\\mathbf J = \\partial\\mathbf f/\\partial\\mathbf x$, am Gleichgewicht ausgewertet.' },
+      { id: 'eigenwerte', name: 'Eigenwerte und Stabilität', summary: '$\\det(\\mathbf J - \\lambda\\mathbf E) = 0$. Alle $\\mathrm{Re}\\,\\lambda < 0$: stabil. Eines $> 0$: instabil.' },
+      { id: 'beispiele4', name: 'Beispiele', summary: 'EMS mit nichtlinearen Kennlinien, Volterra-Lotka, SIRS, Bremsenquietschen.' }
     ],
+    nudges: {
+      linearisierung: 'Was bleibt von einer Taylorreihe übrig, wenn du nur bis zum linearen Glied gehst und $\\mathbf f(\\mathbf x_G) = 0$ ist?',
+      jacobi: 'Zeile $i$, Spalte $j$: Leite $f_i$ nach $x_j$ ab. Erst ableiten, dann den Gleichgewichtspunkt einsetzen.',
+      eigenwerte: 'Bei einer 2×2 Matrix helfen Spur und Determinante: $\\lambda^2 - \\mathrm{sp}\\,\\lambda + \\det = 0$. Was sagen die Vorzeichen?',
+      beispiele4: 'Welche Eigenwerte hat ein ungedämpfter Schwinger? Was ändert sich mit Dämpfung?'
+    },
+    lessons: {
+      linearisierung: '<p>Um ein nichtlineares System $\\dot{\\mathbf x} = \\mathbf f(\\mathbf x)$ in der Nähe eines Gleichgewichts $\\mathbf x_G$ zu verstehen, verschiebt man das Koordinatensystem: $\\boldsymbol\\xi = \\mathbf x - \\mathbf x_G$.</p>' +
+        '<p>Taylorreihe bis zur ersten Ordnung (wegen $\\mathbf f(\\mathbf x_G) = 0$ fällt das konstante Glied weg):</p>$$\\dot{\\boldsymbol\\xi} = \\mathbf J(\\mathbf x_G)\\,\\boldsymbol\\xi$$' +
+        '<p>Das linearisierte System gilt nur <b>in der unmittelbaren Umgebung</b> des Gleichgewichts, und für jedes Gleichgewicht erhält man ein anderes.</p>',
+      jacobi: '<p>Die <b>Jacobi-Matrix</b> enthält alle partiellen Ableitungen:</p>$$\\mathbf J = \\begin{pmatrix}\\frac{\\partial f_1}{\\partial x_1} & \\frac{\\partial f_1}{\\partial x_2}\\\\ \\frac{\\partial f_2}{\\partial x_1} & \\frac{\\partial f_2}{\\partial x_2}\\end{pmatrix}_{\\mathbf x = \\mathbf x_G}$$' +
+        '<p>Rezept: Erst allgemein ableiten, dann den Gleichgewichtspunkt einsetzen.</p>' +
+        '<p class="muted">Beispiel Schwinger $\\dot x_1 = x_2$, $\\dot x_2 = -\\omega^2 x_1 - 2D\\omega x_2$: $\\mathbf J = \\begin{pmatrix}0 & 1\\\\ -\\omega^2 & -2D\\omega\\end{pmatrix}$.</p>',
+      eigenwerte: '<p>Ansatz $\\boldsymbol\\xi = \\boldsymbol\\xi_0 e^{\\lambda t}$ führt auf $\\det(\\mathbf J - \\lambda\\mathbf E) = 0$. Für 2×2:</p>$$\\lambda^2 - \\mathrm{sp}(\\mathbf J)\\,\\lambda + \\det(\\mathbf J) = 0$$' +
+        '<ul><li>Alle $\\mathrm{Re}\\,\\lambda < 0$: <b>stabil</b> (Knoten bei reellen, Strudel bei komplexen Eigenwerten)</li><li>Mindestens ein $\\mathrm{Re}\\,\\lambda > 0$: <b>instabil</b></li><li>$\\det < 0$: reelle Eigenwerte mit verschiedenen Vorzeichen, <b>Sattel</b></li><li>$\\mathrm{Re}\\,\\lambda = 0$ (rein imaginär): grenzstabil, <b>Zentrum</b> im linearen System, Linearisierung allein entscheidet nicht</li></ul>',
+      beispiele4: '<ul><li><b>Gedämpfter EMS:</b> $\\lambda = -D\\omega \\pm i\\omega\\sqrt{1-D^2}$, für $D > 0$ stets stabil.</li>' +
+        '<li><b>Volterra-Lotka:</b> In $(0,0)$ ist $\\lambda = \\alpha, -\\gamma$ (Sattel, instabil). In $(\\gamma/\\delta, \\alpha/\\beta)$ ist $\\lambda = \\pm i\\sqrt{\\alpha\\gamma}$ (Zentrum).</li>' +
+        '<li><b>SIRS:</b> Ein Eigenwert ist $0$ (weil $N$ konstant ist), daher keine eindeutige Aussage aus der Linearisierung.</li>' +
+        '<li><b>Bremssystem:</b> Eigenmoden mit $\\mathrm{Re}\\,\\lambda > 0$ klingen auf: Quietschen.</li></ul>'
+    },
     formulas: [
-      { topic: 'linearisierung', name: 'Störkoordinate', f: 'ξ = x − x_G', tex: '\\boldsymbol\\xi = \\mathbf x - \\mathbf x_G' },
-      { topic: 'linearisierung', name: 'Taylor Linearisierung', f: 'f(x) ≈ f(x_G) + (∂f/∂x)|x_G·(x − x_G),   f(x_G) = 0', tex: '\\mathbf f(\\mathbf x) \\approx \\mathbf f(\\mathbf x_G) + \\left.\\frac{\\partial \\mathbf f}{\\partial \\mathbf x}\\right|_{\\mathbf x_G}(\\mathbf x - \\mathbf x_G),\\quad \\mathbf f(\\mathbf x_G) = 0' },
-      { topic: 'jacobi', name: 'Linearisiertes System', f: 'ξ̇ = J(x_G)·ξ', tex: '\\dot{\\boldsymbol\\xi} = \\mathbf J(\\mathbf x_G)\\,\\boldsymbol\\xi' },
-      { topic: 'eigenwerte', name: 'Eigenwertproblem', f: 'det(J(x_G) − λE) = 0', tex: '\\det\\left(\\mathbf J(\\mathbf x_G) - \\lambda\\mathbf E\\right) = 0' },
-      { topic: 'eigenwerte', name: '2×2 Fall', f: 'λ² − sp(J)·λ + det(J) = 0', tex: '\\lambda^2 - \\operatorname{sp}(\\mathbf J)\\,\\lambda + \\det(\\mathbf J) = 0' },
-      { topic: 'beispiele4', name: 'Gedämpfter EMS', f: 'J = [[0, 1], [−ω², −2Dω]],   λ = −Dω ± iω√(1 − D²)', tex: '\\mathbf J = \\begin{pmatrix}0 & 1\\\\ -\\omega^2 & -2D\\omega\\end{pmatrix},\\quad \\lambda = -D\\omega \\pm i\\omega\\sqrt{1-D^2}' },
-      { topic: 'beispiele4', name: 'Volterra-Lotka Jacobi', f: 'J = [[α − βx₂, −βx₁], [δx₂, −γ + δx₁]]', tex: '\\mathbf J = \\begin{pmatrix}\\alpha-\\beta x_2 & -\\beta x_1\\\\ \\delta x_2 & -\\gamma+\\delta x_1\\end{pmatrix}' },
-      { topic: 'beispiele4', name: 'VL Eigenwerte', f: '(0,0): λ = α, −γ (instabil);   (γ/δ, α/β): λ = ±i√(αγ) (grenzstabil)', tex: '(0,0):\\ \\lambda = \\alpha, -\\gamma;\\qquad \\left(\\tfrac{\\gamma}{\\delta},\\tfrac{\\alpha}{\\beta}\\right):\\ \\lambda = \\pm i\\sqrt{\\alpha\\gamma}' }
+      { topic: 'linearisierung', name: 'Störkoordinate', tex: '\\boldsymbol\\xi = \\mathbf x - \\mathbf x_G' },
+      { topic: 'linearisierung', name: 'Linearisiertes System', tex: '\\dot{\\boldsymbol\\xi} = \\mathbf J(\\mathbf x_G)\\,\\boldsymbol\\xi' },
+      { topic: 'jacobi', name: 'Jacobi-Matrix (2×2)', tex: '\\mathbf J = \\begin{pmatrix}\\partial f_1/\\partial x_1 & \\partial f_1/\\partial x_2\\\\ \\partial f_2/\\partial x_1 & \\partial f_2/\\partial x_2\\end{pmatrix}_{\\mathbf x_G}' },
+      { topic: 'eigenwerte', name: 'Eigenwertproblem', tex: '\\det\\left(\\mathbf J - \\lambda\\mathbf E\\right) = 0' },
+      { topic: 'eigenwerte', name: '2×2 Fall', tex: '\\lambda^2 - \\operatorname{sp}(\\mathbf J)\\,\\lambda + \\det(\\mathbf J) = 0,\\quad \\lambda_{1,2} = \\frac{\\mathrm{sp}}{2} \\pm \\sqrt{\\frac{\\mathrm{sp}^2}{4} - \\det}' },
+      { topic: 'beispiele4', name: 'Gedämpfter EMS', tex: '\\mathbf J = \\begin{pmatrix}0 & 1\\\\ -\\omega^2 & -2D\\omega\\end{pmatrix}' },
+      { topic: 'beispiele4', name: 'Volterra-Lotka Jacobi', tex: '\\mathbf J = \\begin{pmatrix}\\alpha-\\beta x_2 & -\\beta x_1\\\\ \\delta x_2 & -\\gamma+\\delta x_1\\end{pmatrix}' }
     ],
     cards: [
-      { topic: 'linearisierung', front: 'Wie linearisiert man ein nichtlineares System um einen Gleichgewichtspunkt?', back: 'ξ = x − x_G einführen, f(x) als Taylorreihe um x_G entwickeln und alle Glieder ab 2. Ordnung vernachlässigen. Wegen f(x_G) = 0 bleibt <b>ξ̇ = J(x_G)·ξ</b>.' },
-      { topic: 'linearisierung', front: 'Wo gilt die Lösung der linearisierten Gleichungen?', back: 'Nur in der <b>unmittelbaren Umgebung</b> des jeweiligen Gleichgewichtspunkts. Für jeden Gleichgewichtspunkt erhält man im Allgemeinen ein anderes linearisiertes System.' },
-      { topic: 'eigenwerte', front: 'Wie entscheidet man über die Stabilität eines Gleichgewichts?', back: 'Eigenwerte der Jacobi-Matrix: alle Re(λ) < 0 → <b>stabil</b>. Mindestens ein Re(λ) > 0 → <b>instabil</b>. Re(λ) = 0 → grenzstabil, keine eindeutige Aussage aus der Linearisierung.' },
-      { topic: 'beispiele4', front: 'Welche Eigenwerte hat das Volterra-Lotka-System im nichttrivialen Gleichgewicht?', back: 'λ = <b>±i√(αγ)</b>: rein imaginär, grenzstabil wie eine ungedämpfte Schwingung (Zentrum).' },
-      { topic: 'beispiele4', front: 'Was bedeutet beim Bremssystem eine Eigenmode mit Re(λ) > 0?', back: 'Diese Mode ist instabil und klingt auf: <b>Bremsenquietschen</b> (z.B. f = 1959 Hz mit Re λ = 178,5).' }
+      { topic: 'linearisierung', front: 'Wie linearisiert man um einen Gleichgewichtspunkt?', back: '$\\boldsymbol\\xi = \\mathbf x - \\mathbf x_G$, Taylorreihe bis 1. Ordnung: $\\dot{\\boldsymbol\\xi} = \\mathbf J(\\mathbf x_G)\\boldsymbol\\xi$.' },
+      { topic: 'eigenwerte', front: 'Wann ist ein Gleichgewicht stabil, wann instabil?', back: 'Alle $\\mathrm{Re}\\,\\lambda < 0$: stabil. Ein $\\mathrm{Re}\\,\\lambda > 0$: instabil. Rein imaginär: keine eindeutige Aussage.' },
+      { topic: 'beispiele4', front: 'Eigenwerte des Volterra-Lotka-Systems im nichttrivialen Gleichgewicht?', back: '$\\lambda = \\pm i\\sqrt{\\alpha\\gamma}$, grenzstabil (Zentrum).' }
+    ],
+    multi: [
+      { topic: 'linearisierung', q: 'Welche Aussagen zur Linearisierung stimmen?', right: ['Die Lösung gilt nur nahe am Gleichgewicht', 'Für jedes Gleichgewicht erhält man im Allgemeinen ein anderes System', 'Glieder ab 2. Ordnung werden vernachlässigt'], wrong: ['Das System wird global für den ganzen Zustandsraum linearisiert', 'Nur linearisierte DGL sind analytisch lösbar', 'Die Jacobi-Matrix ist überall gleich'] },
+      { topic: 'eigenwerte', q: 'Welche Eigenwertpaare gehören zu einem <b>instabilen</b> Gleichgewicht?', right: ['$\\lambda = 1,\\ -2$', '$\\lambda = 0{,}5 \\pm 3i$', '$\\lambda = 2,\\ 3$'], wrong: ['$\\lambda = -1,\\ -2$', '$\\lambda = -0{,}5 \\pm 3i$', '$\\lambda = -3,\\ -0{,}1$'] }
     ],
     statements: [
-      { topic: 'linearisierung', text: 'Bei der Linearisierung wird das System global für den gesamten Zustandsraum linearisiert.', correct: false, why: 'Nur lokal um einen Gleichgewichtspunkt.' },
+      { topic: 'linearisierung', text: 'Bei der Linearisierung wird das System global für den gesamten Zustandsraum linearisiert.', correct: false, why: 'Nur lokal um ein Gleichgewicht.' },
       { topic: 'linearisierung', text: 'Die Lösung der linearisierten DGL gilt nur in unmittelbarer Umgebung des Gleichgewichtspunkts.', correct: true },
       { topic: 'linearisierung', text: 'Die linearisierte DGL ist im Allgemeinen für jeden Gleichgewichtspunkt anders.', correct: true },
       { topic: 'linearisierung', text: 'Nur linearisierte Differentialgleichungen sind analytisch lösbar.', correct: false, why: 'Manche nichtlineare DGL sind ebenfalls analytisch lösbar.' },
       { topic: 'eigenwerte', text: 'Ein Gleichgewicht mit einem Eigenwert mit positivem Realteil ist instabil.', correct: true },
-      { topic: 'eigenwerte', text: 'Rein imaginäre Eigenwerte bedeuten asymptotische Stabilität.', correct: false, why: 'Grenzstabil, die Linearisierung erlaubt keine eindeutige Aussage.' },
-      { topic: 'beispiele4', text: 'Beim gedämpften linearen EMS mit D > 0 ist die Ruhelage stets stabil.', correct: true }
+      { topic: 'eigenwerte', text: 'Rein imaginäre Eigenwerte bedeuten asymptotische Stabilität.', correct: false, why: 'Grenzstabil, keine eindeutige Aussage.' },
+      { topic: 'eigenwerte', text: 'Ist $\\det(\\mathbf J) < 0$, liegt ein Sattelpunkt vor.', correct: true },
+      { topic: 'beispiele4', text: 'Beim gedämpften linearen EMS mit $D > 0$ ist die Ruhelage stets stabil.', correct: true },
+      { topic: 'jacobi', text: 'Man setzt den Gleichgewichtspunkt ein, bevor man ableitet.', correct: false, why: 'Erst ableiten, dann einsetzen.' }
     ],
     mcq: [
-      { topic: 'eigenwerte', q: 'Eigenwerte λ₁ = 1, λ₂ = −2. Was liegt vor?', options: ['Instabiler Sattelpunkt', 'Stabiler Knoten', 'Zentrum', 'Stabiler Strudel'] }
+      { topic: 'eigenwerte', q: 'Eigenwerte $\\lambda_1 = 1$, $\\lambda_2 = -2$. Was liegt vor?', options: ['Instabiler Sattelpunkt', 'Stabiler Knoten', 'Zentrum', 'Stabiler Strudel'] }
     ]
   },
   /* ===================================================================== */

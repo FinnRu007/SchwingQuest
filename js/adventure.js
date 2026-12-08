@@ -226,7 +226,7 @@
   A.hasSave = () => !!S.data.adv;
   A.start = function (worldId, fresh) {
     const st = K.stats();
-    const GEN = 5; // Version des Levelgenerators: alte Spielstände bekommen ein neues Level
+    const GEN = 6; // Version des Levelgenerators: alte Spielstände bekommen ein neues Level
     if (fresh || !S.data.adv || S.data.adv.world !== worldId || S.data.adv.gen !== GEN) {
       S.data.adv = { world: worldId, seed: Math.floor(Math.random() * 1e9), cp: null, hp: st.maxHp, coins: 0, coinTotal: 0, runes: 0, jokers: st.fifty, solved: {}, learned: [], correct: 0, answered: 0, xp: 0, helps: 0, gen: GEN, started: Date.now() };
       S.world(worldId).runs++;
@@ -1258,7 +1258,8 @@
     g.save();
     g.shadowColor = '#ef6f6c'; g.shadowBlur = 25;
     // Körper aus Federn und Blöcken: der Nichtlineare Koloss
-    g.fillStyle = '#6d6a7c'; roundRect(g, cx - 34, cy - 30, 68, 62, 14); g.fill();
+    const lk = (b.look && typeof b.look === 'object') ? b.look : { c: '#6d6a7c', label: 'x³' };
+    g.fillStyle = lk.c; roundRect(g, cx - 34, cy - 30, 68, 62, 14); g.fill();
     g.shadowBlur = 0; g.strokeStyle = '#2a2838'; g.lineWidth = 3; roundRect(g, cx - 34, cy - 30, 68, 62, 14); g.stroke();
     g.strokeStyle = '#f2c14e'; g.lineWidth = 3; g.beginPath();
     for (let i = 0; i <= 12; i++) { const yy = cy - 26 + i * 4.5; g.lineTo(cx - 48 + (i % 2 ? -6 : 6) + Math.sin(t * 5) * 2, yy); }
@@ -1268,7 +1269,7 @@
     g.fillStyle = '#ff5a4a'; g.shadowColor = '#ff5a4a'; g.shadowBlur = 12;
     g.fillRect(cx - 20, cy - 12, 12, 6); g.fillRect(cx + 8, cy - 12, 12, 6);
     g.shadowBlur = 0; g.fillStyle = '#2a2838'; g.fillRect(cx - 16, cy + 8, 32, 5);
-    g.fillStyle = '#5bc0eb'; g.font = 'bold 13px Georgia'; g.textAlign = 'center'; g.fillText('x³', cx, cy + 26);
+    g.fillStyle = '#1b1b2f'; g.font = 'bold 13px Georgia'; g.textAlign = 'center'; g.fillText(lk.label || 'x³', cx, cy + 26);
     g.restore();
   }
   function drawScrollSprite(g, x, y, t) {

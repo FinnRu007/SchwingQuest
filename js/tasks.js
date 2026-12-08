@@ -218,7 +218,11 @@
     // linearer EMS mit optional nichtlinearer Feder: m ẍ + b ẋ + c x (1 + a x²) = 0
     ems: (p) => (t, y) => [y[1], (-(p.b || 0) * y[1] - p.c * y[0] * (1 + (p.a || 0) * y[0] * y[0])) / p.m],
     // allgemeine konservative Kraft: x'' + f(x) + b x' = 0
-    force: (p) => (t, y) => [y[1], -p.f(y[0]) - (p.b || 0) * y[1]]
+    force: (p) => (t, y) => [y[1], -p.f(y[0]) - (p.b || 0) * y[1]],
+    // Volterra-Lotka: y = [Beute, Räuber]
+    vl: (p) => (t, y) => [p.al * y[0] - p.be * y[0] * y[1], -p.ga * y[1] + p.de * y[0] * y[1]],
+    // lineares 2x2 System x' = J x
+    lin2: (p) => (t, y) => [p.j11 * y[0] + p.j12 * y[1], p.j21 * y[0] + p.j22 * y[1]]
   };
   T.models = MODELS;
   function drawSpringScene(cv, x, scale, p) {
@@ -260,6 +264,21 @@
     g.fillStyle = grad; g.fillRect(bx, H / 2 - bh / 2, bw, bh);
     g.fillStyle = '#1b1b2f'; g.font = 'bold 14px system-ui'; g.textAlign = 'center';
     g.fillText('m', bx + bw / 2, H / 2 + 5);
+  }
+  /* Zwei Populationen als Balken */
+  function drawBarsScene(cv, y, sim) {
+    const dpr = window.devicePixelRatio || 1;
+    const W = cv.clientWidth, H = cv.clientHeight;
+    if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    const lab = sim.labels || ['x₁', 'x₂'], col = ['#9bc53d', '#ef6f6c'], max = sim.barMax || 5;
+    [0, 1].forEach((i) => {
+      const v = Math.max(0, Math.min(max, y[i])), bh = v / max * (H - 40), x = W * (0.25 + 0.4 * i);
+      g.fillStyle = col[i]; g.fillRect(x - 25, H - 20 - bh, 50, bh);
+      g.fillStyle = '#e8e6f0'; g.font = '12px system-ui'; g.textAlign = 'center'; g.fillText(lab[i] + ': ' + U.fmt(y[i], 3), x, H - 5);
+      if (sim.marks) { const m = sim.marks[i]; g.strokeStyle = 'rgba(255,255,255,0.6)'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x - 35, H - 20 - m / max * (H - 40)); g.lineTo(x + 35, H - 20 - m / max * (H - 40)); g.stroke(); g.setLineDash([]); }
+    });
   }
   /* Ball im Potential: Kurve E_pot(x) mit rollender Kugel */
   function drawPotentialScene(cv, x, sim) {
@@ -322,6 +341,7 @@
       if (t <= win) { hist.x.push(t); hist.y.push(y[0]); hist.v.push(y[1]); }
       else if (sim.loop !== false) restart();
       if (sim.scene === 'potential') drawPotentialScene(scene, y[0], sim);
+      else if (sim.scene === 'bars') drawBarsScene(scene, y, sim);
       else drawSpringScene(scene, y[0], scaleX / (sim.xmax || 1.2), p);
       const series = [];
       if (sim.plot === 'phase') {
