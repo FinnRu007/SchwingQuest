@@ -226,7 +226,7 @@
   A.hasSave = () => !!S.data.adv;
   A.start = function (worldId, fresh) {
     const st = K.stats();
-    const GEN = 6; // Version des Levelgenerators: alte Spielstände bekommen ein neues Level
+    const GEN = 7; // Version des Levelgenerators: alte Spielstände bekommen ein neues Level
     if (fresh || !S.data.adv || S.data.adv.world !== worldId || S.data.adv.gen !== GEN) {
       S.data.adv = { world: worldId, seed: Math.floor(Math.random() * 1e9), cp: null, hp: st.maxHp, coins: 0, coinTotal: 0, runes: 0, jokers: st.fifty, solved: {}, learned: [], correct: 0, answered: 0, xp: 0, helps: 0, gen: GEN, started: Date.now() };
       S.world(worldId).runs++;

@@ -222,7 +222,9 @@
     // Volterra-Lotka: y = [Beute, Räuber]
     vl: (p) => (t, y) => [p.al * y[0] - p.be * y[0] * y[1], -p.ga * y[1] + p.de * y[0] * y[1]],
     // lineares 2x2 System x' = J x
-    lin2: (p) => (t, y) => [p.j11 * y[0] + p.j12 * y[1], p.j21 * y[0] + p.j22 * y[1]]
+    lin2: (p) => (t, y) => [p.j11 * y[0] + p.j12 * y[1], p.j21 * y[0] + p.j22 * y[1]],
+    // Rayleigh: x'' - 2D(1 - a² x'²) x' + x = 0
+    rayleigh: (p) => (t, y) => [y[1], 2 * p.D * (1 - p.a * p.a * y[1] * y[1]) * y[1] - y[0]]
   };
   T.models = MODELS;
   function drawSpringScene(cv, x, scale, p) {
@@ -264,6 +266,21 @@
     g.fillStyle = grad; g.fillRect(bx, H / 2 - bh / 2, bw, bh);
     g.fillStyle = '#1b1b2f'; g.font = 'bold 14px system-ui'; g.textAlign = 'center';
     g.fillText('m', bx + bw / 2, H / 2 + 5);
+  }
+  /* Pendel */
+  function drawPendulumScene(cv, phi) {
+    const dpr = window.devicePixelRatio || 1;
+    const W = cv.clientWidth, H = cv.clientHeight;
+    if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    const cx = W / 2, cy = 20, L = Math.min(W, H) * 0.55;
+    g.strokeStyle = 'rgba(255,255,255,0.2)'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx, cy + L + 20); g.stroke(); g.setLineDash([]);
+    const bx = cx + L * Math.sin(phi), by = cy + L * Math.cos(phi);
+    g.strokeStyle = '#c9a26a'; g.lineWidth = 4; g.beginPath(); g.moveTo(cx, cy); g.lineTo(bx, by); g.stroke(); g.lineWidth = 1;
+    g.fillStyle = '#545b85'; g.fillRect(cx - 30, cy - 8, 60, 8);
+    g.fillStyle = '#f2c14e'; g.beginPath(); g.arc(bx, by, 13, 0, 7); g.fill();
+    g.fillStyle = '#e8e6f0'; g.font = '12px system-ui'; g.textAlign = 'left'; g.fillText('φ = ' + U.fmt(phi * 180 / Math.PI, 3) + '°', 8, H - 8);
   }
   /* Zwei Populationen als Balken */
   function drawBarsScene(cv, y, sim) {
@@ -342,6 +359,7 @@
       else if (sim.loop !== false) restart();
       if (sim.scene === 'potential') drawPotentialScene(scene, y[0], sim);
       else if (sim.scene === 'bars') drawBarsScene(scene, y, sim);
+      else if (sim.scene === 'pendulum') drawPendulumScene(scene, y[0]);
       else drawSpringScene(scene, y[0], scaleX / (sim.xmax || 1.2), p);
       const series = [];
       if (sim.plot === 'phase') {

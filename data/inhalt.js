@@ -375,38 +375,64 @@ SQ.inhalt = [
     world: 'Pendelturm', icon: '🕰️', boss: 'Der Uhrwerk-Golem', bossIcon: '⚙️',
     summary: 'Physikalisches Pendel, Linearisierung sin φ ≈ φ, amplitudenabhängige Periodendauer, FFT, Fourierreihen-Ansatz mit Residuum und Koeffizientenvergleich.',
     topics: [
-      { id: 'pendel', name: 'Physikalisches Pendel', summary: 'Θ_A·φ̈ + M̄·sin φ = 0, linearisiert ω² = M̄/Θ_A.' },
-      { id: 'nl_effekte', name: 'Nichtlineare Effekte', summary: 'Periodendauer hängt von der Anfangsauslenkung ab, höhere Harmonische im Spektrum.' },
-      { id: 'fourier', name: 'Fourier Ansatz und Residuum', summary: 'x̃ = A₀ + Σ(Aₙcos nτ + Bₙsin nτ), τ = ωt. Residuum R(τ) über zweite Fourierreihe zu null machen.' },
-      { id: 'pendel_fourier', name: 'Pendel mit Fourier-Approximation', summary: 'ω² = α − ¾βA₁², also T wächst mit der Amplitude.' }
+      { id: 'pendel', name: 'Physikalisches Pendel', summary: '$\\Theta_A\\ddot\\varphi + \\bar M\\sin\\varphi = 0$, linearisiert $\\omega^2 = \\bar M/\\Theta_A$.' },
+      { id: 'nl_effekte', name: 'Nichtlineare Effekte', summary: 'Periodendauer hängt von der Auslenkung ab, höhere Harmonische im Spektrum.' },
+      { id: 'fourier', name: 'Fourier Ansatz und Residuum', summary: '$\\tilde x = A_0 + \\sum(A_n\\cos n\\tau + B_n\\sin n\\tau)$, $\\tau = \\omega t$, Residuum zu null machen.' },
+      { id: 'pendel_fourier', name: 'Pendel mit Fourier-Approximation', summary: '$\\omega^2 = \\alpha - \\tfrac34\\beta A_1^2$: die Frequenz sinkt mit der Amplitude.' }
     ],
+    nudges: {
+      pendel: 'Welche Rolle spielt das Trägheitsmoment, welche das Rückstellmoment? Was wird aus $\\sin\\varphi$ bei kleinen Winkeln?',
+      nl_effekte: 'Was passiert mit der Rückstellkraft des Pendels bei großen Winkeln im Vergleich zu $\\varphi$? Ist sie größer oder kleiner?',
+      fourier: 'Welche Integrale über eine Periode verschwinden? Nutze die Orthogonalität von $\\sin$ und $\\cos$.',
+      pendel_fourier: 'Setze $\\tilde\\varphi = A_1\\cos\\tau$ ein und vergleiche nur die Koeffizienten vor $\\cos\\tau$.'
+    },
+    lessons: {
+      pendel: '<p>Ein <b>physikalisches Pendel</b> dreht sich um den Punkt $A$. Drallsatz:</p>$$\\Theta_A\\ddot\\varphi + \\bar M\\sin\\varphi = 0$$' +
+        '<ul><li>$\\Theta_A$: Trägheitsmoment um $A$ (Steiner beachten)</li><li>$\\bar M\\sin\\varphi$: Rückstellmoment durch das Gewicht</li></ul>' +
+        '<p>Taylorreihe $\\sin\\varphi \\approx \\varphi - \\frac{\\varphi^3}{6} + \\frac{\\varphi^5}{120}$. Linearisiert ($\\sin\\varphi \\approx \\varphi$):</p>$$\\omega^2 = \\frac{\\bar M}{\\Theta_A}, \\qquad T = 2\\pi\\sqrt{\\frac{\\Theta_A}{\\bar M}}$$' +
+        '<p class="muted">Vorlesungsbeispiel: $\\Theta_A = 2{,}202\\,\\text{kgm}^2$, $\\bar M = 22{,}44\\,\\text{Nm}$ → $T = 1{,}968\\,\\text{s}$. Mathematisches Pendel: $T = 2\\pi\\sqrt{l/g}$.</p>',
+      nl_effekte: '<p>Bei großen Auslenkungen ist $\\sin\\varphi < \\varphi$: die Rückstellung ist schwächer als linear, das Pendel wird langsamer.</p>' +
+        '<ul><li>Die <b>Periodendauer wächst</b> mit der Anfangsauslenkung (bei fast $180°$ sehr stark)</li><li>Im Spektrum (FFT) tauchen <b>höhere Harmonische</b> auf ($3\\omega$, $5\\omega$, …)</li></ul>' +
+        '<p>Die Linearisierung kann diese Effekte grundsätzlich nicht beschreiben.</p>',
+      fourier: '<p>Idee: Man nimmt an, dass es eine periodische Lösung gibt, und setzt sie als abbrechende Fourierreihe an:</p>$$\\tilde x(\\tau) = A_0 + \\sum_{n=1}^N \\left(A_n\\cos n\\tau + B_n\\sin n\\tau\\right),\\quad \\tau = \\omega t$$' +
+        '<p>Zeittransformation: $\\dot x = \\omega x\'$, $\\ddot x = \\omega^2 x\'\'$. Bei autonomen Gleichungen darf man $B_1 = 0$ setzen (Phasenverschiebung).</p>' +
+        '<p>Eingesetzt bleibt ein <b>Residuum</b> $R(\\tau)$. Man fordert, dass dessen Fourierkoeffizienten verschwinden:</p>$$a_0 = \\frac{1}{2\\pi}\\int_0^{2\\pi}R\\,d\\tau = 0,\\quad a_n = \\frac1\\pi\\int_0^{2\\pi}R\\cos n\\tau\\,d\\tau = 0,\\quad b_n = 0$$' +
+        '<p>Wegen der Orthogonalität ist das ein <b>Koeffizientenvergleich</b>. Hilfsformeln: $\\cos^2\\tau = \\tfrac12(1 + \\cos 2\\tau)$, $\\cos^3\\tau = \\tfrac14(3\\cos\\tau + \\cos 3\\tau)$.</p>',
+      pendel_fourier: '<p>Pendel mit kubischem Glied: $\\omega^2\\varphi\'\' + \\alpha\\varphi - \\beta\\varphi^3 = 0$ mit $\\alpha = \\bar M/\\Theta_A$, $\\beta = \\alpha/6$.</p>' +
+        '<p>Ansatz $\\tilde\\varphi = A_0 + A_1\\cos\\tau$. Koeffizientenvergleich vor $\\cos\\tau$ (mit $A_0 = 0$):</p>$$\\omega^2 = \\alpha - \\tfrac34\\beta A_1^2 = \\alpha\\left(1 - \\frac{A_1^2}{8}\\right)$$' +
+        '<p>Die Frequenz sinkt, die Periodendauer $T = 2\\pi/\\omega$ steigt mit der Amplitude $A_1$ (in rad). Weitere Lösungen $A_0 = \\pm\\sqrt{\\alpha/\\beta} = \\pm 2{,}45$ sind Artefakte der abgebrochenen Taylorreihe (richtig wäre $\\pm\\pi$).</p>'
+    },
     formulas: [
-      { topic: 'pendel', name: 'Pendelgleichung', f: 'Θ_A·φ̈ + M̄·sin φ = 0', tex: '\\Theta_A\\ddot\\varphi + \\bar M\\sin\\varphi = 0' },
-      { topic: 'pendel', name: 'Taylorreihe Sinus', f: 'sin φ ≈ φ − φ³/6 + φ⁵/120 − …', tex: '\\sin\\varphi \\approx \\varphi - \\frac{\\varphi^3}{6} + \\frac{\\varphi^5}{120} - \\dots' },
-      { topic: 'pendel', name: 'Linearisiert', f: 'ω² = M̄/Θ_A,   T = 2π√(Θ_A/M̄)', tex: '\\omega^2 = \\frac{\\bar M}{\\Theta_A},\\quad T = 2\\pi\\sqrt{\\frac{\\Theta_A}{\\bar M}}' },
-      { topic: 'fourier', name: 'Fourier Ansatz', f: 'x̃(τ) = A₀ + Σₙ (Aₙcos nτ + Bₙsin nτ),   τ = ωt', tex: '\\tilde x(\\tau) = A_0 + \\sum_{n=1}^{N}\\left(A_n\\cos n\\tau + B_n\\sin n\\tau\\right),\\quad \\tau = \\omega t' },
-      { topic: 'fourier', name: 'Zeittransformation', f: 'ẋ = ω·x′,   ẍ = ω²·x″', tex: '\\dot x = \\omega x\\\',\\quad \\ddot x = \\omega^2 x\\\'\\\'' },
-      { topic: 'fourier', name: 'Residuum', f: 'R(τ) = ω²x̃″ + h(x̃, ωx̃′)', tex: 'R(\\tau) = \\omega^2\\tilde x\\\'\\\' + h(\\tilde x, \\omega\\tilde x\\\')' },
-      { topic: 'fourier', name: 'Koeffizienten', f: 'a₀ = 1/(2π)∫R dτ,   aₙ = 1/π∫R cos nτ dτ,   bₙ = 1/π∫R sin nτ dτ', tex: 'a_0 = \\frac{1}{2\\pi}\\int_0^{2\\pi}R\\,d\\tau,\\quad a_n = \\frac1\\pi\\int_0^{2\\pi}R\\cos n\\tau\\,d\\tau,\\quad b_n = \\frac1\\pi\\int_0^{2\\pi}R\\sin n\\tau\\,d\\tau' },
-      { topic: 'fourier', name: 'Hilfsformeln', f: 'cos²τ = ½(1 + cos 2τ),   cos³τ = ¼(3cos τ + cos 3τ),   sin³τ = ¼(3sin τ − sin 3τ)', tex: '\\cos^2\\tau = \\tfrac12(1+\\cos 2\\tau),\\quad \\cos^3\\tau = \\tfrac14(3\\cos\\tau + \\cos 3\\tau)' },
-      { topic: 'pendel_fourier', name: 'Pendel Näherung', f: 'ω² = α − ¾βA₁² = (M̄/Θ_A)(1 − A₁²/8)', tex: '\\omega^2 = \\alpha - \\tfrac34\\beta A_1^2 = \\frac{\\bar M}{\\Theta_A}\\left(1 - \\frac{A_1^2}{8}\\right)' }
+      { topic: 'pendel', name: 'Pendelgleichung', tex: '\\Theta_A\\ddot\\varphi + \\bar M\\sin\\varphi = 0' },
+      { topic: 'pendel', name: 'Taylorreihe Sinus', tex: '\\sin\\varphi \\approx \\varphi - \\frac{\\varphi^3}{6} + \\frac{\\varphi^5}{120} - \\dots' },
+      { topic: 'pendel', name: 'Linearisiert', tex: '\\omega^2 = \\frac{\\bar M}{\\Theta_A},\\quad T = 2\\pi\\sqrt{\\frac{\\Theta_A}{\\bar M}}' },
+      { topic: 'fourier', name: 'Fourier Ansatz', tex: '\\tilde x(\\tau) = A_0 + \\sum_{n=1}^{N}\\left(A_n\\cos n\\tau + B_n\\sin n\\tau\\right),\\quad \\tau = \\omega t' },
+      { topic: 'fourier', name: 'Zeittransformation', tex: '\\dot x = \\omega x\',\\quad \\ddot x = \\omega^2 x\'\'' },
+      { topic: 'fourier', name: 'Koeffizienten', tex: 'a_0 = \\frac{1}{2\\pi}\\int_0^{2\\pi}R\\,d\\tau,\\quad a_n = \\frac1\\pi\\int_0^{2\\pi}R\\cos n\\tau\\,d\\tau' },
+      { topic: 'fourier', name: 'Hilfsformeln', tex: '\\cos^2\\tau = \\tfrac12(1+\\cos 2\\tau),\\quad \\cos^3\\tau = \\tfrac14(3\\cos\\tau + \\cos 3\\tau)' },
+      { topic: 'pendel_fourier', name: 'Pendel Näherung', tex: '\\omega^2 = \\alpha - \\tfrac34\\beta A_1^2 = \\frac{\\bar M}{\\Theta_A}\\left(1 - \\frac{A_1^2}{8}\\right)' }
     ],
     cards: [
-      { topic: 'pendel', front: 'Wie lautet die linearisierte Pendelgleichung und ihre Periodendauer?', back: 'sin φ ≈ φ: φ̈ + (M̄/Θ_A)·φ = 0, ω² = M̄/Θ_A, <b>T = 2π√(Θ_A/M̄)</b>. Im Beispiel T = 1,968 s.' },
-      { topic: 'nl_effekte', front: 'Welche nichtlinearen Effekte zeigt das Pendel bei großen Auslenkungen?', back: 'Die <b>Periodendauer hängt von der Anfangsauslenkung</b> ab (wird größer) und <b>höhere Harmonische</b> bekommen einen signifikanten Anteil. Linearisierung beschreibt das nicht.' },
-      { topic: 'fourier', front: 'Warum darf man bei autonomen Gleichungen B₁ = 0 setzen?', back: 'Wegen der Zeittransformation (Phasenverschiebung) kann A₁cos τ + B₁sin τ als A₁cos(τ − γ) geschrieben werden. Geht nur für die Phase einer Frequenz.' },
-      { topic: 'fourier', front: 'Wie bestimmt man die Fourier Koeffizienten der Näherung?', back: 'Ansatz einsetzen → Residuum R(τ). Fordern, dass die Koeffizienten a₀, aₙ, bₙ des Residuums null sind (Koeffizientenvergleich). Ergibt 2N + 1 im Allgemeinen nichtlineare Gleichungen.' },
-      { topic: 'pendel_fourier', front: 'Welches Ergebnis liefert die Fourier-Näherung für das Pendel?', back: '<b>ω² = α − ¾βA₁²</b> mit α = M̄/Θ_A, β = α/6. Die Frequenz sinkt, die Periodendauer steigt mit der Amplitude.' }
+      { topic: 'pendel', front: 'Linearisierte Pendelgleichung und Periodendauer?', back: '$\\sin\\varphi \\approx \\varphi$: $\\omega^2 = \\bar M/\\Theta_A$, $T = 2\\pi\\sqrt{\\Theta_A/\\bar M}$.' },
+      { topic: 'nl_effekte', front: 'Welche nichtlinearen Effekte zeigt das Pendel?', back: 'Amplitudenabhängige Periodendauer (wird größer) und höhere Harmonische im Spektrum.' },
+      { topic: 'fourier', front: 'Wie bestimmt man die Fourier Koeffizienten der Näherung?', back: 'Ansatz einsetzen, Residuum $R(\\tau)$ bilden, dessen Koeffizienten $a_0, a_n, b_n$ null setzen (Koeffizientenvergleich).' },
+      { topic: 'pendel_fourier', front: 'Ergebnis der Fourier-Näherung für das Pendel?', back: '$\\omega^2 = \\alpha(1 - A_1^2/8)$: Frequenz sinkt mit der Amplitude.' }
+    ],
+    multi: [
+      { topic: 'nl_effekte', q: 'Was passiert beim physikalischen Pendel mit großer Auslenkung?', right: ['Die Periodendauer wird größer', 'Höhere Harmonische tauchen im Spektrum auf', 'Die Linearisierung beschreibt das Verhalten nicht mehr'], wrong: ['Die Periodendauer bleibt konstant', 'Die Frequenz steigt', 'Das Spektrum hat nur eine einzige Linie'] },
+      { topic: 'fourier', q: 'Welche Integrale über $[0, 2\\pi]$ sind null?', right: ['$\\int\\cos\\tau\\,d\\tau$', '$\\int\\sin\\tau\\cos\\tau\\,d\\tau$', '$\\int\\cos\\tau\\cos 2\\tau\\,d\\tau$'], wrong: ['$\\int\\cos^2\\tau\\,d\\tau$', '$\\int 1\\,d\\tau$', '$\\int\\sin^2\\tau\\,d\\tau$'] }
     ],
     statements: [
       { topic: 'nl_effekte', text: 'Die Periodendauer des physikalischen Pendels ist unabhängig von der Anfangsauslenkung.', correct: false, why: 'Sie wächst mit der Auslenkung.' },
       { topic: 'nl_effekte', text: 'Bei großen Auslenkungen treten im Spektrum höhere Harmonische auf.', correct: true },
       { topic: 'fourier', text: 'Durch den Fourier Ansatz ist die DGL im Allgemeinen exakt erfüllt.', correct: false, why: 'Es bleibt ein Residuum.' },
-      { topic: 'fourier', text: 'Das Gleichungssystem für die Fourier Koeffizienten ist im Allgemeinen nichtlinear und kann mehrere Lösungen haben.', correct: true },
-      { topic: 'pendel_fourier', text: 'Die Gleichgewichtslagen ±2,45 aus der Fourier-Näherung sind exakt.', correct: false, why: 'Richtig wäre ±π, der Fehler kommt vom zu frühen Abbrechen der Taylorreihe.' }
+      { topic: 'fourier', text: 'Das Gleichungssystem für die Fourier Koeffizienten ist im Allgemeinen nichtlinear.', correct: true },
+      { topic: 'fourier', text: 'Bei autonomen Gleichungen darf man $B_1 = 0$ setzen.', correct: true },
+      { topic: 'pendel_fourier', text: 'Die Gleichgewichtslagen $\\pm 2{,}45$ aus der Fourier-Näherung sind exakt.', correct: false, why: 'Richtig wäre $\\pm\\pi$, Fehler durch die abgebrochene Taylorreihe.' },
+      { topic: 'pendel', text: 'Beim mathematischen Pendel gilt $T = 2\\pi\\sqrt{l/g}$.', correct: true }
     ],
     mcq: [
-      { topic: 'fourier', q: 'Welche Zeittransformation wird bei der Fourier-Approximation verwendet?', options: ['τ = ωt', 'τ = t/ω²', 'τ = e^(ωt)', 'τ = t − T'] }
+      { topic: 'fourier', q: 'Welche Zeittransformation wird bei der Fourier-Approximation verwendet?', options: ['$\\tau = \\omega t$', '$\\tau = t/\\omega^2$', '$\\tau = e^{\\omega t}$', '$\\tau = t - T$'] }
     ]
   },
   /* ===================================================================== */
@@ -415,35 +441,58 @@ SQ.inhalt = [
     world: 'Zyklensumpf', icon: '🌀', boss: 'Die Rayleigh-Hydra', bossIcon: '🐍',
     summary: 'Stabilität des gedämpften EMS, Rayleigh DGL, Grenzzykel als periodische Lösung mit ausgeglichener Energiebilanz, Fourier-Approximation von Grenzzykeln, stabile und instabile Grenzzykel.',
     topics: [
-      { id: 'stab_ems', name: 'Stabilität und Energie', summary: 'D > 0 stabil (gibt Energie ab), D < 0 instabil (nimmt Energie auf). Konservativ, passiv, aktiv.' },
-      { id: 'rayleigh', name: 'Rayleigh DGL', summary: 'ẍ − 2D(1 − a²ẋ²)ẋ + x = 0: für |ẋ| < 1/a Energieeintrag, sonst Energieabgabe.' },
-      { id: 'grenzzykel', name: 'Grenzzykel', summary: 'Periodische Lösung, bei der Energieaufnahme und Abgabe über eine Periode ausgeglichen sind. Nur bei nichtlinearen Systemen. Selbsterregt.' },
+      { id: 'stab_ems', name: 'Stabilität und Energie', summary: '$D > 0$ stabil (gibt Energie ab), $D < 0$ instabil (nimmt Energie auf). Konservativ, passiv, aktiv.' },
+      { id: 'rayleigh', name: 'Rayleigh DGL', summary: '$\\ddot x - 2D(1 - a^2\\dot x^2)\\dot x + x = 0$: Energieeintrag für $|\\dot x| < 1/a$.' },
+      { id: 'grenzzykel', name: 'Grenzzykel', summary: 'Isolierte periodische Lösung mit ausgeglichener Energiebilanz. Nur bei nichtlinearen Systemen.' },
       { id: 'gz_stab', name: 'Stabilität von Grenzzykeln', summary: 'Mehrere Grenzzykel möglich, stabile und instabile wechseln sich ab.' }
     ],
+    nudges: {
+      stab_ems: 'Wohin fließt die Energie, wenn der Dämpfungsterm mit $+\\dot x$ bremst, und wohin, wenn er antreibt?',
+      rayleigh: 'Wann ist der Faktor $(1 - a^2\\dot x^2)$ positiv, wann negativ? Was bedeutet ein positiver Faktor vor $-\\dot x$?',
+      grenzzykel: 'Auf dem Grenzzykel heben sich Energieeintrag und Energieabgabe über eine Periode genau auf.',
+      gz_stab: 'Wenn innerhalb Energie hinzukommt und außerhalb verloren geht, wohin laufen benachbarte Bahnen?'
+    },
+    lessons: {
+      stab_ems: '<p>Linearer Schwinger $\\ddot x + 2D\\dot x + x = 0$: $\\lambda = -D \\pm \\sqrt{D^2 - 1}$.</p><ul><li>$D > 0$: stabil, das System <b>gibt Energie ab</b></li><li>$D < 0$: instabil, das System <b>nimmt Energie auf</b></li></ul>' +
+        '<p>Energieklassen von Schwingern:</p><ul><li><b>Konservativ</b>: kein Austausch mit der Umgebung</li><li><b>Passiv</b> (gedämpft, dissipativ): verliert Energie</li><li><b>Aktiv</b> (selbsterregt): das System steuert selbst den Energiefluss aus einem Reservoir</li></ul>',
+      rayleigh: '<p>Die <b>Rayleigh DGL</b> hat eine Dämpfung, die von der Geschwindigkeit abhängt:</p>$$\\ddot x - 2D\\left(1 - a^2\\dot x^2\\right)\\dot x + x = 0$$' +
+        '<ul><li>$|\\dot x| < 1/a$: Faktor positiv, negative Dämpfung, <b>Energieeintrag</b></li><li>$|\\dot x| > 1/a$: <b>Energieabgabe</b></li></ul>' +
+        '<p>Kleine Schwingungen wachsen, große werden gebremst. Fourier-Näherung $x = A\\cos\\tau$ liefert $\\omega = 1$ und</p>$$A = \\frac{2}{\\sqrt3\\,a}$$',
+      grenzzykel: '<p>Ein <b>Grenzzykel</b> ist eine isolierte, geschlossene Kurve im Phasenportrait: eine periodische Lösung, bei der sich <b>Energieaufnahme und Energieabgabe über eine Periode ausgleichen</b>.</p>' +
+        '<ul><li>Gibt es <b>nur bei nichtlinearen</b> Systemen (lineare haben Kurvenscharen, keine isolierten Bahnen)</li><li>Typisch für <b>selbsterregte</b>, autonome Systeme: der Energiefluss hängt vom Zustand ab</li><li>Ein stabiler Grenzzykel zieht alle Bahnen in seiner Umgebung an, egal wo sie starten</li></ul>' +
+        '<p class="muted">Van der Pol $\\ddot x + (x^2 - 1)\\dot x + x = 0$: der Term $(x^2-1)\\dot x$ ist für $|x| < 1$ anfachend. Grenzzykel mit $A \\approx 2$.</p>',
+      gz_stab: '<p>Allgemein $\\ddot x + g(x, \\dot x)\\dot x + x = 0$. Je nach Vorzeichen von $g$ in verschiedenen Abständen vom Ursprung kann es <b>mehrere Grenzzykel</b> geben. Stabile und instabile <b>wechseln sich ab</b>.</p>' +
+        '<p>Beispiel $\\ddot x - \\varepsilon(1 - a x^2 + b x^4 - c x^6)\\dot x + x = 0$ mit $a = 12$, $b = 8$, $c = 1$: Amplitudenbedingung</p>$$1 - \\frac{aA^2}{4} + \\frac{bA^4}{8} - \\frac{5cA^6}{64} = 0$$<p>Lösungen: $A = 0$ (instabil), $0{,}62$ (stabil), $2{,}00$ (instabil), $2{,}90$ (stabil).</p>'
+    },
     formulas: [
-      { topic: 'stab_ems', name: 'EMS Eigenwerte', f: 'ẍ + 2Dẋ + x = 0  →  λ = −D ± √(D² − 1)', tex: '\\ddot x + 2D\\dot x + x = 0 \\;\\Rightarrow\\; \\lambda = -D \\pm \\sqrt{D^2-1}' },
-      { topic: 'rayleigh', name: 'Rayleigh DGL', f: 'ẍ − 2D(1 − a²ẋ²)ẋ + x = 0', tex: '\\ddot x - 2D\\left(1 - a^2\\dot x^2\\right)\\dot x + x = 0' },
-      { topic: 'grenzzykel', name: 'Amplitude Grenzzykel', f: 'x = A cos τ,   ω = 1,   A = 2/(√3·a)', tex: 'x = A\\cos\\tau,\\quad \\omega = 1,\\quad A = \\frac{2}{\\sqrt3\\,a}' },
-      { topic: 'gz_stab', name: 'Mehrere Grenzzykel', f: 'ẍ − ε(1 − ax² + bx⁴ − cx⁶)ẋ + x = 0', tex: '\\ddot x - \\varepsilon\\left(1 - a x^2 + b x^4 - c x^6\\right)\\dot x + x = 0' },
-      { topic: 'gz_stab', name: 'Amplitudenbedingung', f: '0 = A₁(1 − aA₁²/4 + bA₁⁴/8 − 5cA₁⁶/64)', tex: '0 = A_1\\left(1 - \\frac{aA_1^2}{4} + \\frac{bA_1^4}{8} - \\frac{5cA_1^6}{64}\\right)' }
+      { topic: 'stab_ems', name: 'EMS Eigenwerte', tex: '\\ddot x + 2D\\dot x + x = 0 \\;\\Rightarrow\\; \\lambda = -D \\pm \\sqrt{D^2-1}' },
+      { topic: 'rayleigh', name: 'Rayleigh DGL', tex: '\\ddot x - 2D\\left(1 - a^2\\dot x^2\\right)\\dot x + x = 0' },
+      { topic: 'grenzzykel', name: 'Amplitude Grenzzykel (Rayleigh)', tex: 'x = A\\cos\\tau,\\quad \\omega = 1,\\quad A = \\frac{2}{\\sqrt3\\,a}' },
+      { topic: 'grenzzykel', name: 'Van der Pol', tex: '\\ddot x - \\delta(1 - x^2)\\dot x + x = 0 \\;\\Rightarrow\\; A \\approx 2' },
+      { topic: 'gz_stab', name: 'Mehrere Grenzzykel', tex: '\\ddot x - \\varepsilon\\left(1 - a x^2 + b x^4 - c x^6\\right)\\dot x + x = 0' },
+      { topic: 'gz_stab', name: 'Amplitudenbedingung', tex: '0 = A_1\\left(1 - \\frac{aA_1^2}{4} + \\frac{bA_1^4}{8} - \\frac{5cA_1^6}{64}\\right)' }
     ],
     cards: [
-      { topic: 'grenzzykel', front: 'Was ist ein Grenzzykel?', back: 'Eine <b>isolierte periodische Lösung</b> (geschlossene Kurve im Phasenportrait), bei der sich über eine Periode Energieaufnahme und Energieabgabe ausgleichen. Gibt es nur bei nichtlinearen Systemen.' },
-      { topic: 'grenzzykel', front: 'Was ist ein selbsterregter Schwinger?', back: 'Ein autonomes System, bei dem die Richtung des Energieflusses von den Zustandsgrößen selbst abhängt (z.B. von ẋ). Es entnimmt Energie aus einem Reservoir.' },
-      { topic: 'rayleigh', front: 'Wo nimmt der Rayleigh Schwinger Energie auf, wo gibt er sie ab?', back: '|ẋ| < 1/a: 1 − a²ẋ² > 0, negative Dämpfung, <b>Energieeintrag</b>.<br>|ẋ| > 1/a: <b>Energieabgabe</b>.<br>Ergebnis: Grenzzykel mit A = 2/(√3·a).' },
-      { topic: 'gz_stab', front: 'Wie liegen stabile und instabile Grenzzykel zueinander?', back: 'Sie <b>wechseln sich ab</b>. Beispiel a = 12, b = 8, c = 1: A = 0 instabil, 0,62 stabil, 2,00 instabil, 2,90 stabil.' },
-      { topic: 'stab_ems', front: 'Welche drei Energieklassen von Schwingern gibt es?', back: '<b>Konservativ</b>: keine Kopplung zur Umgebung.<br><b>Passiv</b>: gedämpft, dissipativ.<br><b>Aktiv</b>: selbsterregt, System steuert Energiefluss zwischen Reservoirs.' }
+      { topic: 'grenzzykel', front: 'Was ist ein Grenzzykel?', back: 'Eine isolierte periodische Lösung (geschlossene Kurve), bei der sich Energieaufnahme und -abgabe über eine Periode ausgleichen. Nur bei nichtlinearen Systemen.' },
+      { topic: 'rayleigh', front: 'Wo nimmt der Rayleigh Schwinger Energie auf?', back: 'Für $|\\dot x| < 1/a$ (negative Dämpfung), für $|\\dot x| > 1/a$ gibt er Energie ab.' },
+      { topic: 'gz_stab', front: 'Wie liegen stabile und instabile Grenzzykel zueinander?', back: 'Sie wechseln sich ab.' },
+      { topic: 'stab_ems', front: 'Welche drei Energieklassen von Schwingern gibt es?', back: 'Konservativ, passiv (dissipativ), aktiv (selbsterregt).' }
+    ],
+    multi: [
+      { topic: 'grenzzykel', q: 'Welche Aussagen zu Grenzzykeln stimmen?', right: ['Grenzzykel sind geschlossene Kurven im Phasenportrait', 'Ein System kann mehrere Grenzzykel haben', 'Sie treten nur bei nichtlinearen Systemen auf'], wrong: ['Grenzzykel gibt es auch bei linearen Systemen', 'Freie passive dissipative Systeme können Grenzzykel haben', 'Ein Grenzzykel hängt von der Anfangsbedingung ab wie eine Ellipsenschar'] },
+      { topic: 'stab_ems', q: 'Welche Systeme sind selbsterregt (aktiv)?', right: ['Rayleigh Schwinger', 'Van der Pol Schwinger', 'Reibschwinger auf laufendem Band'], wrong: ['Ungedämpfter linearer Schwinger', 'Gedämpfter linearer Schwinger mit $D > 0$', 'Freies Pendel ohne Antrieb'] }
     ],
     statements: [
       { topic: 'grenzzykel', text: 'Grenzzykel können bei linearen und nichtlinearen DGL auftreten.', correct: false, why: 'Nur bei nichtlinearen.' },
-      { topic: 'grenzzykel', text: 'Grenzzykel können bei freien passiven dissipativen Systemen auftreten.', correct: false, why: 'Dort geht nur Energie verloren, es braucht Energiezufuhr.' },
+      { topic: 'grenzzykel', text: 'Grenzzykel können bei freien passiven dissipativen Systemen auftreten.', correct: false, why: 'Dort geht nur Energie verloren.' },
       { topic: 'gz_stab', text: 'Ein System kann mehrere Grenzzykel besitzen.', correct: true },
       { topic: 'grenzzykel', text: 'Grenzzykel sind im Phasenportrait geschlossene Kurven.', correct: true },
-      { topic: 'rayleigh', text: 'Beim Rayleigh Schwinger endet jede Lösung (außer der Ruhelage) im Grenzzykel.', correct: true },
-      { topic: 'stab_ems', text: 'Ein linearer EMS mit D < 0 nimmt Energie aus der Umgebung auf und ist instabil.', correct: true }
+      { topic: 'rayleigh', text: 'Beim Rayleigh Schwinger endet jede Lösung außer der Ruhelage im Grenzzykel.', correct: true },
+      { topic: 'stab_ems', text: 'Ein linearer EMS mit $D < 0$ nimmt Energie auf und ist instabil.', correct: true },
+      { topic: 'rayleigh', text: 'Beim Rayleigh Schwinger wird für $|\\dot x| < 1/a$ Energie abgegeben.', correct: false, why: 'Dort wird Energie eingetragen.' }
     ],
     mcq: [
-      { topic: 'rayleigh', q: 'Welche Amplitude hat der Grenzzykel der Rayleigh DGL in erster Näherung?', options: ['A = 2/(√3·a)', 'A = 2', 'A = √3·a/2', 'A = 1/a'] }
+      { topic: 'rayleigh', q: 'Welche Amplitude hat der Grenzzykel der Rayleigh DGL in erster Näherung?', options: ['$A = \\frac{2}{\\sqrt3\\,a}$', '$A = 2$', '$A = \\frac{\\sqrt3\\,a}{2}$', '$A = 1/a$'] }
     ]
   },
   /* ===================================================================== */
