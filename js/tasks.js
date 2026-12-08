@@ -216,7 +216,9 @@
   /* ---------- Simulations-Rätsel ---------- */
   const MODELS = {
     // linearer EMS mit optional nichtlinearer Feder: m ẍ + b ẋ + c x (1 + a x²) = 0
-    ems: (p) => (t, y) => [y[1], (-(p.b || 0) * y[1] - p.c * y[0] * (1 + (p.a || 0) * y[0] * y[0])) / p.m]
+    ems: (p) => (t, y) => [y[1], (-(p.b || 0) * y[1] - p.c * y[0] * (1 + (p.a || 0) * y[0] * y[0])) / p.m],
+    // allgemeine konservative Kraft: x'' + f(x) + b x' = 0
+    force: (p) => (t, y) => [y[1], -p.f(y[0]) - (p.b || 0) * y[1]]
   };
   T.models = MODELS;
   function drawSpringScene(cv, x, scale, p) {
@@ -259,6 +261,23 @@
     g.fillStyle = '#1b1b2f'; g.font = 'bold 14px system-ui'; g.textAlign = 'center';
     g.fillText('m', bx + bw / 2, H / 2 + 5);
   }
+  /* Ball im Potential: Kurve E_pot(x) mit rollender Kugel */
+  function drawPotentialScene(cv, x, sim) {
+    const dpr = window.devicePixelRatio || 1;
+    const W = cv.clientWidth, H = cv.clientHeight;
+    if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    const [a, b] = sim.xr, [u0, u1] = sim.Fr;
+    const px = (v) => 10 + (v - a) / (b - a) * (W - 20), py = (u) => H - 14 - (u - u0) / (u1 - u0) * (H - 30);
+    g.strokeStyle = '#c9a26a'; g.lineWidth = 3; g.beginPath();
+    for (let i = 0; i <= 200; i++) { const v = a + (b - a) * i / 200; const Y = py(sim.F(v)); if (i) g.lineTo(px(v), Y); else g.moveTo(px(v), Y); }
+    g.stroke();
+    g.fillStyle = 'rgba(201,162,106,0.15)'; g.lineTo(px(b), H); g.lineTo(px(a), H); g.closePath(); g.fill();
+    const X = U.clamp(x, a, b);
+    g.fillStyle = '#f2c14e'; g.beginPath(); g.arc(px(X), py(sim.F(X)) - 8, 8, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.6)'; g.font = '11px system-ui'; g.fillText('E_pot(x)', 8, 14);
+  }
   function renderSim(root, task, ctx) {
     header(task, root);
     const sim = task.sim;
@@ -280,13 +299,15 @@
     });
     const fixedTxt = sim.fixedText ? el('div', { class: 'muted small', html: sim.fixedText }) : null;
     let y, t, hist, raf, ghost = null;
-    const x0 = sim.x0 || 1, v0 = sim.v0 || 0;
+    const X0 = () => (p.x0 !== undefined ? p.x0 : sim.x0 !== undefined ? sim.x0 : 1);
+    const V0 = () => (p.v0 !== undefined ? p.v0 : sim.v0 || 0);
+    const x0 = X0(), v0 = V0();
     if (sim.ghost) {
       const gp = Object.assign({}, p, sim.ghost);
       const r = P.integrate(MODELS[sim.model](gp), [x0, v0], 0, sim.window || 10, 0.01, 50);
       ghost = { x: r.t, y: r.y.map((s) => s[0]), color: 'rgba(255,255,255,0.45)', dash: [6, 5], width: 2 };
     }
-    function restart() { y = [x0, v0]; t = 0; hist = { x: [0], y: [x0] }; }
+    function restart() { y = [X0(), V0()]; t = 0; hist = { x: [0], y: [y[0]], v: [y[1]] }; }
     restart();
     const scaleX = sim.scale || 60;
     let last = performance.now();
@@ -298,13 +319,20 @@
       for (let i = 0; i < sub; i++) { y = P.step(f, t, y, h); t += h; }
       if (!isFinite(y[0]) || Math.abs(y[0]) > 50) { y = [Math.sign(y[0] || 1) * 50, 0]; }
       const win = sim.window || 10;
-      if (t <= win) { hist.x.push(t); hist.y.push(y[0]); }
+      if (t <= win) { hist.x.push(t); hist.y.push(y[0]); hist.v.push(y[1]); }
       else if (sim.loop !== false) restart();
-      drawSpringScene(scene, y[0], scaleX / (sim.xmax || 1.2), p);
+      if (sim.scene === 'potential') drawPotentialScene(scene, y[0], sim);
+      else drawSpringScene(scene, y[0], scaleX / (sim.xmax || 1.2), p);
       const series = [];
-      if (ghost) series.push(ghost);
-      series.push({ x: hist.x, y: hist.y, color: '#f2c14e' });
-      P.draw(plot, { series, xr: [0, win], yr: [-(sim.xmax || 1.2), sim.xmax || 1.2], xlabel: 't in s', ylabel: '', xticks: true, yticks: true });
+      if (sim.plot === 'phase') {
+        if (sim.phaseGuide) sim.phaseGuide.forEach((gs) => series.push(gs));
+        series.push({ x: hist.y, y: hist.v, color: '#f2c14e', dots: [[y[0], y[1]]] });
+        P.draw(plot, { series, xr: sim.xr, yr: sim.vr, xlabel: 'x', ylabel: 'ẋ', xticks: true, yticks: true });
+      } else {
+        if (ghost) series.push(ghost);
+        series.push({ x: hist.x, y: hist.y, color: '#f2c14e' });
+        P.draw(plot, { series, xr: [0, win], yr: [-(sim.xmax || 1.2), sim.xmax || 1.2], xlabel: 't in s', ylabel: '', xticks: true, yticks: true });
+      }
       raf = requestAnimationFrame(frame);
     }
     raf = requestAnimationFrame(frame);

@@ -3,7 +3,7 @@ const root=process.argv[2]||path.join(__dirname,'..');
 const store={};
 const ctx={console,Math,JSON,Date,performance:{now:()=>Date.now()},localStorage:{getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v},document:{addEventListener(){}},navigator:{},addEventListener(){},requestAnimationFrame:()=>0};
 ctx.window=ctx; vm.createContext(ctx);
-for(const f of ['js/util.js','js/state.js','data/inhalt.js','js/plots.js','js/tasks.js','js/content.js','js/skills.js','data/welt1.js','js/adventure.js'])
+for(const f of ['js/util.js','js/state.js','data/inhalt.js','js/plots.js','js/tasks.js','js/content.js','js/skills.js','data/welt1.js','data/welt2.js','js/adventure.js'])
   vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),ctx,{filename:f});
 const SQ=ctx.SQ; SQ.inhalt.forEach(w=>{ if(!SQ.content.templates.some(t=>t.world===w.id)) SQ.content.registerGeneric(w); });
 const U=SQ.util; let errs=0; const counts={};
@@ -15,7 +15,7 @@ for(const tpl of SQ.content.templates){
     try{ t=tpl.gen(R);}catch(e){err(tpl.id,'gen wirft '+e.message);break;}
     const type=t.type||tpl.type; const topic=t.topic||tpl.topic;
     if(!topic||topic==='*') err(tpl.id,'kein Thema');
-    if(type!=='card' && !t.prompt) err(tpl.id,'kein prompt');
+    if(type!=='card' && type!=='chain' && !t.prompt) err(tpl.id,'kein prompt');
     if(type==='number'){ if(!isFinite(t.answer)) err(tpl.id,'answer nicht endlich',t); if(!t.explain) err(tpl.id,'keine Erklärung'); }
     if(type==='mc'){ if(!(t.correctIndex>=0&&t.correctIndex<t.options.length)) err(tpl.id,'correctIndex',t); if(new Set(t.options).size!==t.options.length) err(tpl.id,'doppelte Optionen',t); if(t.options.length<3) err(tpl.id,'zu wenige Optionen',t);}
     if(type==='formula'){ const pool=t.pool.slice(); for(const tk of t.target){const k=pool.indexOf(tk); if(k<0) err(tpl.id,'Token fehlt '+tk); else pool.splice(k,1);} 
@@ -23,6 +23,7 @@ for(const tpl of SQ.content.templates){
     }
     if(type==='graph'){ if(!(t.correctIndex>=0&&t.correctIndex<t.plots.length)) err(tpl.id,'graph idx'); for(const p of t.plots) for(const s of p.series) if(s.y.some(v=>!isFinite(v)&&v!==null)) err(tpl.id,'NaN im Plot'); }
     if(type==='tf'){ if(t.items.length!==4) err(tpl.id,'tf Anzahl'); if(t.items.every(x=>x.correct)||t.items.every(x=>!x.correct)) err(tpl.id,'tf alle gleich'); }
+    if(type==='chain'){ if(!t.steps||!t.steps.length) err(tpl.id,'keine Schritte'); t.steps.forEach(st=>{ if(!isFinite(st.answer)) err(tpl.id,'Schritt nicht endlich',st); if(!st.prompt) err(tpl.id,'Schritt ohne Text'); }); }
     if(type==='sim'){ const p={}; t.sim.params.forEach(q=>p[q.key]=q.value); const r=t.sim.goal(p); if(!r||typeof r.ok!=='boolean') err(tpl.id,'goal'); }
   }
 }

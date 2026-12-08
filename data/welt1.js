@@ -673,6 +673,40 @@
     }
   });
 
+  /* =================== Mehrstufige Aufgaben (Golems) =================== */
+  SQ.enemies[W].elite.push({ name: 'Schwinger-Golem', icon: '🗿', look: { kind: 'golem', c: '#8a9a7a' }, flavor: 'Jeder Rechenschritt bricht ein Stück ab.' });
+  add({
+    id: 'w1_c_ems', topic: 'loesung', type: 'chain',
+    gen(R) {
+      const m = R.pick([1, 2, 4]), w = R.pick([4, 5, 10, 20]), D = R.pick([0.1, 0.2, 0.3, 0.5]);
+      const c = m * w * w, b = 2 * D * m * w, wd = w * Math.sqrt(1 - D * D);
+      return {
+        intro: 'Einmassenschwinger $m\ddot x + b\dot x + c\,x = 0$ mit $m = ' + m + '\,\text{kg}$, $b = ' + n(b) + '\,\text{Ns/m}$, $c = ' + c + '\,\text{N/m}$.',
+        steps: [
+          { prompt: 'Eigenkreisfrequenz $\omega$', answer: w, unit: 'rad/s', hint: '$\omega = \sqrt{c/m}$', explain: '$\omega = \sqrt{' + c + '/' + m + '} = ' + w + '$' },
+          { prompt: 'Dämpfungsmaß $D$', answer: D, unit: '', hint: '$D = \dfrac{b}{2\sqrt{c\,m}}$', explain: '$D = ' + n(D) + '$' },
+          { prompt: 'Gedämpfte Eigenkreisfrequenz $\omega_d$', answer: wd, unit: 'rad/s', hint: '$\omega_d = \omega\sqrt{1-D^2}$', explain: '$\omega_d = ' + n(wd, 4) + '$' },
+          { prompt: 'Realteil der Eigenwerte', answer: -D * w, unit: '1/s', hint: '$\mathrm{Re}\,\lambda = -D\omega$', explain: '$\mathrm{Re}\,\lambda = ' + n(-D * w, 4) + '$' }
+        ]
+      };
+    }
+  });
+  add({
+    id: 'w1_c_hang', topic: 'normalform', type: 'chain',
+    gen(R) {
+      const m = R.pick([0.5, 1, 2, 5]), c = R.pick([200, 500, 800, 2000]);
+      const w = Math.sqrt(c / m), xs = m * 9.81 / c * 1000;
+      return {
+        intro: 'Eine Masse $m = ' + n(m) + '\,\text{kg}$ hängt ungedämpft an einer Feder mit $c = ' + c + '\,\text{N/m}$ ($g = 9{,}81\,\text{m/s}^2$).',
+        steps: [
+          { prompt: 'Statische Ruhelage $x_{stat}$ in mm', answer: xs, unit: 'mm', hint: '$x_{stat} = m g / c$, dann in mm umrechnen', explain: '$x_{stat} = ' + n(xs, 4) + '\,\text{mm}$' },
+          { prompt: 'Eigenkreisfrequenz $\omega$', answer: w, unit: 'rad/s', hint: '$\omega = \sqrt{c/m}$', explain: '$\omega = ' + n(w, 4) + '$' },
+          { prompt: 'Frequenz $f$', answer: w / 2 / Math.PI, unit: 'Hz', hint: '$f = \omega/(2\pi)$', explain: '$f = ' + n(w / 2 / Math.PI, 4) + '\,\text{Hz}$' }
+        ]
+      };
+    }
+  });
+
   /* Generische Aufgaben (Richtig/Falsch, Quiz, Karten, Mehrfachauswahl) aus der Datenbank */
   C.registerGeneric(SQ.inhalt.find((w) => w.id === W));
 })(window.SQ);

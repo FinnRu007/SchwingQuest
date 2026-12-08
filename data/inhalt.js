@@ -146,55 +146,93 @@ SQ.inhalt = [
     world: 'Phasenwüste', icon: '🏜️', boss: 'Die Separatrix-Sphinx', bossIcon: '🦁',
     summary: 'Phasenportrait des linearen Schwingers (Ellipsen), Periodendauer, Duffing Schwinger, Energiefunktion, Konstruktion von Phasenportraits über die potentielle Energie (Ball Analogie), Gleichgewichtslagen, Sattel und Zentrum.',
     topics: [
-      { id: 'phasenportrait', name: 'Phasenportrait', summary: 'Geschwindigkeit über Ort. Linearer ungedämpfter EMS: Ellipsen mit Halbmessern C und ωC. Periodendauer nicht direkt ablesbar.' },
-      { id: 'periodendauer', name: 'Periodendauer aus dem Phasenraum', summary: 'dt = dx₁/x₂, T als Umlaufintegral. Linear: T = 2π/ω.' },
-      { id: 'duffing', name: 'Duffing Schwinger', summary: 'm·ẍ + c·x·(1 + a·x²) = 0, progressive Feder.' },
-      { id: 'energie', name: 'Energiefunktion', summary: 'Multiplikation mit ẋ und Integration: E = ½m·x₂² + ½c·x₁² + ¼c·a·x₁⁴ = const. Gilt für ẍ + f(x) = 0.' },
-      { id: 'konstruktion', name: 'Konstruktion des Phasenportraits', summary: 'Aus E_pot(x): x₂ = ±√(2E − 2F(x₁)). Analogie Ball im Schwerefeld.' },
-      { id: 'gleichgewicht', name: 'Gleichgewichtslagen', summary: 'ẋ = 0: singuläre Punkte. Minimum von E_pot: Zentrum (Wirbelpunkt). Maximum: Sattelpunkt. Separatrix trennt Bereiche.' },
-      { id: 'symmetrie', name: 'Symmetrien und Lösung im Zeitbereich', summary: 'Immer symmetrisch zur x₁ Achse. Zur x₂ Achse nur bei punktsymmetrischer Kennlinie. x₁(t) meist nur numerisch.' }
+      { id: 'phasenportrait', name: 'Phasenportrait', summary: 'Geschwindigkeit über Ort. Ungedämpfter linearer EMS: Ellipsen mit Halbmessern $C$ und $\\omega C$.' },
+      { id: 'periodendauer', name: 'Periodendauer aus dem Phasenraum', summary: '$dt = dx_1/x_2$, Umlaufintegral. Linear: $T = 2\\pi/\\omega$.' },
+      { id: 'duffing', name: 'Duffing Schwinger', summary: '$m\\ddot x + c\\,x\\,(1 + a x^2) = 0$, progressive Feder.' },
+      { id: 'energie', name: 'Energiefunktion', summary: '$E = \\tfrac12 m x_2^2 + E_{pot}(x_1) = \\text{const}$ für $\\ddot x + f(x) = 0$.' },
+      { id: 'konstruktion', name: 'Konstruktion des Phasenportraits', summary: '$x_2 = \\pm\\sqrt{2E - 2F(x_1)}$. Analogie: Ball im Schwerefeld.' },
+      { id: 'gleichgewicht', name: 'Gleichgewichtslagen', summary: '$\\dot{\\mathbf x} = 0$. Minimum von $E_{pot}$: Zentrum. Maximum: Sattel. Separatrix trennt Bereiche.' },
+      { id: 'symmetrie', name: 'Symmetrien und Lösung im Zeitbereich', summary: 'Immer symmetrisch zur $x_1$ Achse, zur $x_2$ Achse nur bei punktsymmetrischer Kennlinie.' }
     ],
+    nudges: {
+      phasenportrait: 'Im Phasenportrait steht die Geschwindigkeit über dem Ort. Wo ist die Geschwindigkeit am größten, wo ist sie null?',
+      periodendauer: 'Wie lange braucht man für ein Wegstück $dx$, wenn man mit der Geschwindigkeit $x_2$ unterwegs ist?',
+      duffing: 'Die Feder ist progressiv: Bei großen Auslenkungen wird sie steifer. Welcher Term sorgt dafür?',
+      energie: 'Ohne Dämpfung geht keine Energie verloren. Bewegungsenergie plus Lageenergie bleiben gleich.',
+      konstruktion: 'Stell dir einen Ball vor, der in der Kurve $E_{pot}(x)$ rollt. Wo ist er schnell, wo kehrt er um?',
+      gleichgewicht: 'Gleichgewicht heißt: keine Bewegung und keine Kraft. Liegt der Ball dort in einer Mulde oder auf einer Kuppe?',
+      symmetrie: 'Was passiert mit der Energie, wenn du $x_2$ durch $-x_2$ ersetzt? Und wenn du $x_1$ durch $-x_1$ ersetzt?'
+    },
+    lessons: {
+      phasenportrait: '<p>Im <b>Phasenportrait</b> trägt man die Geschwindigkeit $\\dot x$ über dem Ort $x$ auf. Die Zeit ist nur noch Kurvenparameter: Jeder Zustand ist ein Punkt, die Bewegung eine Kurve.</p>' +
+        '<p>Ungedämpfter linearer Schwinger: $x = C\\cos(\\omega t - \\gamma)$, $\\dot x = -\\omega C\\sin(\\omega t - \\gamma)$. Daraus folgt die <b>Ellipse</b></p>$$\\frac{x^2}{C^2} + \\frac{\\dot x^2}{C^2\\omega^2} = 1$$' +
+        '<ul><li>Halbmesser in $x$ Richtung: Amplitude $C$</li><li>Halbmesser in $\\dot x$ Richtung: Maximalgeschwindigkeit $\\omega C$</li><li>Durchlaufen im Uhrzeigersinn (oben bewegt sich die Masse nach rechts)</li><li>Die Periodendauer kann man nicht direkt ablesen</li></ul>' +
+        '<p class="muted">Amplitude aus Anfangswerten: $C = \\sqrt{x_0^2 + (v_0/\\omega)^2}$.</p>',
+      periodendauer: '<p>Aus $\\dot x_1 = x_2$ folgt $dt = \\dfrac{dx_1}{x_2}$. Die Periodendauer ist die Zeit für einen Umlauf:</p>$$T = \\oint \\frac{dx_1}{x_2(x_1)}$$' +
+        '<p>Beim linearen Schwinger mit $x_2 = \\sqrt{C^2\\omega^2 - \\omega^2 x_1^2}$ ergibt das $T = \\dfrac{2}{\\omega}\\arcsin\\dfrac{x_1}{C}\\Big|_{-C}^{C} = \\dfrac{2\\pi}{\\omega}$.</p>' +
+        '<p>Aus den Halbmessern der Ellipse: $\\omega = \\dfrac{\\text{Halbmesser in }\\dot x}{\\text{Halbmesser in }x}$.</p>',
+      duffing: '<p>Der <b>Duffing Schwinger</b> hat eine progressive Feder $F_F = c\\,x\\,(1 + a x^2)$:</p>$$m\\ddot x + c\\,x\\,(1 + a x^2) = 0$$' +
+        '<p>Für $a > 0$ wird die Feder mit der Auslenkung steifer. Die Frequenz hängt dann von der Amplitude ab: große Schwingungen sind schneller. Die Phasenkurven sind keine Ellipsen mehr, sondern "eckigere" geschlossene Kurven.</p>',
+      energie: '<p>Multipliziert man die Bewegungsgleichung mit $\\dot x$ und integriert über die Zeit, entsteht die <b>Energiefunktion</b>. Für den Duffing Schwinger:</p>$$E = \\underbrace{\\tfrac12 m x_2^2}_{E_{kin}} + \\underbrace{\\tfrac12 c x_1^2 + \\tfrac14 c a x_1^4}_{E_{pot}} = \\text{const}$$' +
+        '<p>Das gilt für jede Gleichung der Form $\\ddot x + f(x) = 0$ (konservativ, ohne Dämpfung). Die potentielle Energie ist $E_{pot} = \\int f(x)\\,dx$ (bei $m = 1$).</p>' +
+        '<p>Jede Phasenkurve ist eine Linie gleicher Energie.</p>',
+      konstruktion: '<p>Aus der Energie folgt die Phasenkurve direkt (mit $m = 1$, $F = E_{pot}$):</p>$$x_2 = \\pm\\sqrt{2E - 2F(x_1)}$$' +
+        '<p><b>Ball Analogie:</b> Ein Ball rollt auf einer Bahn mit dem Profil $E_{pot}(x)$. Wo die Bahn tief liegt, ist er schnell. Wo $E_{pot} = E$, kehrt er um ($x_2 = 0$). In einer Mulde pendelt er hin und her (geschlossene Kurve). Reicht die Energie über eine Kuppe, rollt er in die nächste Mulde.</p>',
+      gleichgewicht: '<p>Gleichgewichtslagen (singuläre Punkte) sind Zustände mit $\\dot{\\mathbf x} = 0$, also $x_2 = 0$ und $f(x_1) = 0$.</p>' +
+        '<ul><li><b>Minimum</b> von $E_{pot}$ ($f\'(x) > 0$): <b>Zentrum</b> (Wirbelpunkt), ringsum geschlossene Kurven</li><li><b>Maximum</b> von $E_{pot}$ ($f\'(x) < 0$): <b>Sattelpunkt</b>, instabil</li><li>Die Phasenkurve durch den Sattel heißt <b>Separatrix</b>. Sie trennt Bereiche mit verschiedenem Verhalten.</li></ul>' +
+        '<p class="muted">Beispiel $\\ddot x = x - x^3$: $f(x) = x^3 - x$, Gleichgewichte bei $x = 0$ (Sattel) und $x = \\pm 1$ (Zentren).</p>',
+      symmetrie: '<p>Bei $\\ddot x + f(x) = 0$ ist $E(x_1, x_2) = \\tfrac12 x_2^2 + F(x_1)$. Weil $x_2$ nur quadratisch vorkommt, ist das Portrait <b>immer symmetrisch zur $x_1$ Achse</b>.</p>' +
+        '<p>Zur $x_2$ Achse ist es nur symmetrisch, wenn $F(x_1) = F(-x_1)$, also bei <b>punktsymmetrischer Kennlinie</b> $f(-x) = -f(x)$ (z.B. Duffing).</p>' +
+        '<p>Den Zeitverlauf $x_1(t)$ erhält man durch Trennung der Veränderlichen $t - t_0 = \\int \\frac{d\\xi}{\\pm\\sqrt{2E - 2F(\\xi)}}$, in der Regel nur <b>numerisch</b>.</p>'
+    },
     formulas: [
-      { topic: 'phasenportrait', name: 'Lösung ungedämpfter EMS', f: 'x(t) = C·cos(ωt − γ),   ẋ(t) = −ωC·sin(ωt − γ)', tex: 'x(t) = C\\cos(\\omega t-\\gamma),\\quad \\dot x(t) = -\\omega C\\sin(\\omega t-\\gamma)' },
-      { topic: 'phasenportrait', name: 'Ellipsengleichung', f: 'x²/C² + ẋ²/(C²ω²) = 1', tex: '\\frac{x^2}{C^2} + \\frac{\\dot x^2}{C^2\\omega^2} = 1' },
-      { topic: 'periodendauer', name: 'Periodendauer (linear)', f: 'T = 2∫₋C^C dx/√(C²ω² − ω²x²) = 2π/ω', tex: 'T = 2\\int_{-C}^{C}\\frac{dx}{\\sqrt{C^2\\omega^2-\\omega^2x^2}} = \\frac{2\\pi}{\\omega}' },
-      { topic: 'duffing', name: 'Duffing Gleichung', f: 'm·ẍ + c·x·(1 + a·x²) = 0', tex: 'm\\ddot x + c\\,x\\,(1 + a\\,x^2) = 0' },
-      { topic: 'energie', name: 'Energiefunktion Duffing', f: 'E = ½m·x₂² + ½c·x₁² + ¼c·a·x₁⁴ = const', tex: 'E = \\tfrac12 m x_2^2 + \\tfrac12 c x_1^2 + \\tfrac14 c a x_1^4 = \\text{const}' },
-      { topic: 'energie', name: 'Potentielle Energie', f: 'E_pot = ∫ f(x₁) dx₁', tex: 'E_{pot} = \\int f(x_1)\\,dx_1' },
-      { topic: 'konstruktion', name: 'Phasenkurve aus Energie', f: 'x₂ = ±√(2E − 2F(x₁))', tex: 'x_2 = \\pm\\sqrt{2E - 2F(x_1)}' },
-      { topic: 'symmetrie', name: 'Periodendauer allgemein', f: 'T = ∮ dξ / (±√(2E − 2F(ξ)))', tex: 'T = \\oint \\frac{d\\xi}{\\pm\\sqrt{2E-2F(\\xi)}}' },
-      { topic: 'konstruktion', name: 'Geschwindigkeitsfeld', f: 'v = (x₂, −f(x₁)),   |v| = √(x₂² + f²(x₁))', tex: '\\mathbf v = \\begin{pmatrix}x_2\\\\ -f(x_1)\\end{pmatrix},\\quad |\\mathbf v| = \\sqrt{x_2^2 + f^2(x_1)}' },
-      { topic: 'gleichgewicht', name: 'Tellerfeder Modell', f: 'E_pot = c(√(x² + L²) − L₀)² + m·g·x', tex: 'E_{pot} = c\\left(\\sqrt{x^2+L^2}-L_0\\right)^2 + m g x' }
+      { topic: 'phasenportrait', name: 'Lösung ungedämpfter EMS', tex: 'x(t) = C\\cos(\\omega t-\\gamma),\\quad \\dot x(t) = -\\omega C\\sin(\\omega t-\\gamma)' },
+      { topic: 'phasenportrait', name: 'Ellipsengleichung', tex: '\\frac{x^2}{C^2} + \\frac{\\dot x^2}{C^2\\omega^2} = 1' },
+      { topic: 'phasenportrait', name: 'Amplitude aus Anfangswerten', tex: 'C = \\sqrt{x_0^2 + \\left(\\frac{v_0}{\\omega}\\right)^2}' },
+      { topic: 'periodendauer', name: 'Periodendauer', tex: 'T = \\oint\\frac{dx_1}{x_2(x_1)},\\quad \\text{linear: } T = \\frac{2\\pi}{\\omega}' },
+      { topic: 'duffing', name: 'Duffing Gleichung', tex: 'm\\ddot x + c\\,x\\,(1 + a\\,x^2) = 0' },
+      { topic: 'energie', name: 'Energiefunktion Duffing', tex: 'E = \\tfrac12 m x_2^2 + \\tfrac12 c x_1^2 + \\tfrac14 c a x_1^4 = \\text{const}' },
+      { topic: 'energie', name: 'Potentielle Energie', tex: 'E_{pot} = F(x_1) = \\int f(x_1)\\,dx_1' },
+      { topic: 'konstruktion', name: 'Phasenkurve aus Energie', tex: 'x_2 = \\pm\\sqrt{2E - 2F(x_1)}' },
+      { topic: 'konstruktion', name: 'Geschwindigkeitsfeld', tex: '\\mathbf v = \\begin{pmatrix}x_2\\\\ -f(x_1)\\end{pmatrix},\\quad |\\mathbf v| = \\sqrt{x_2^2 + f^2(x_1)}' },
+      { topic: 'gleichgewicht', name: 'Gleichgewicht', tex: 'x_2 = 0,\\quad f(x_1) = 0' },
+      { topic: 'gleichgewicht', name: 'Tellerfeder Modell', tex: 'E_{pot} = c\\left(\\sqrt{x^2+L^2}-L_0\\right)^2 + m g x' },
+      { topic: 'symmetrie', name: 'Zeitverlauf', tex: 't - t_0 = \\int_{x_{10}}^{x_1}\\frac{d\\xi}{\\pm\\sqrt{2E-2F(\\xi)}}' }
     ],
     cards: [
-      { topic: 'phasenportrait', front: 'Was ist ein Phasenportrait?', back: 'Darstellung der Geschwindigkeit ẋ über dem Ort x (Zustandsraum). Die Zeit ist nur Kurvenparameter.' },
-      { topic: 'phasenportrait', front: 'Wie sieht das Phasenportrait des ungedämpften linearen EMS aus?', back: '<b>Ellipsen</b> mit Halbmesser C in x Richtung und ωC in ẋ Richtung. Die Periodendauer ist nicht direkt ablesbar.' },
-      { topic: 'energie', front: 'Wie leitet man die Energiefunktion des Duffing Schwingers her?', back: 'Bewegungsgleichung mit ẋ multiplizieren und über die Zeit integrieren:<br><b>½m·x₂² + ½c·x₁² + ¼c·a·x₁⁴ = const</b> (E_kin + E_pot).' },
-      { topic: 'energie', front: 'Für welche Gleichungen gilt Energieerhaltung?', back: 'Für <b>ẍ + f(x) = 0</b> bzw. ẋ₁ = x₂, ẋ₂ = −f(x₁): konservative Systeme ohne Dämpfung.' },
-      { topic: 'konstruktion', front: 'Welche Analogie hilft beim Konstruieren eines Phasenportraits?', back: 'Ein <b>Ball im Erdschwerefeld</b>, der auf einer Bahn h(x) rollt: E_pot(x) = m·g·h(x). In Tälern schwingt er hin und her, über Kuppen rollt er nur mit genug Energie.' },
-      { topic: 'gleichgewicht', front: 'Welcher Punkttyp gehört zu einem Minimum bzw. Maximum der potentiellen Energie?', back: 'Minimum: <b>Zentrum (Wirbelpunkt)</b>, geschlossene Kurven drumherum.<br>Maximum: <b>Sattelpunkt</b>, durch ihn laufen die Separatrizen.' },
-      { topic: 'gleichgewicht', front: 'Was ist eine Separatrix?', back: 'Die Phasenkurve durch einen Sattelpunkt. Sie trennt Gebiete unterschiedlichen Verhaltens (z.B. periodisch um ein Zentrum und periodisch um beide Zentren bzw. nicht periodisch).' },
-      { topic: 'gleichgewicht', front: 'Was ist ein autonomes System, was ein singulärer Punkt?', back: 'Autonom: <b>ẋ = f(x)</b> (keine explizite Zeit). Nichtautonom: ẋ = f(x, t).<br>Singulärer Punkt: Konfiguration mit <b>ẋ = 0</b>, also Gleichgewichtslage.' },
-      { topic: 'symmetrie', front: 'Welche Symmetrien haben Phasenportraits konservativer Schwinger ẍ + f(x) = 0?', back: 'Immer symmetrisch zur <b>x₁ Achse</b>, weil E(x₁, x₂) = E(x₁, −x₂).<br>Symmetrisch zur x₂ Achse nur bei punktsymmetrischer Kennlinie f(x₁) = −f(−x₁), z.B. Duffing.' },
-      { topic: 'symmetrie', front: 'Wie erhält man x₁(t) aus der Phasenkurve?', back: 'Trennung der Veränderlichen: t − t₀ = ∫ dξ / (±√(2E − 2F(ξ))). In der Regel nur <b>numerisch</b> lösbar.' }
+      { topic: 'phasenportrait', front: 'Was ist ein Phasenportrait?', back: 'Darstellung der Geschwindigkeit $\\dot x$ über dem Ort $x$. Die Zeit ist nur Kurvenparameter.' },
+      { topic: 'phasenportrait', front: 'Wie sieht das Phasenportrait des ungedämpften linearen EMS aus?', back: '<b>Ellipsen</b> mit Halbmesser $C$ in $x$ Richtung und $\\omega C$ in $\\dot x$ Richtung.' },
+      { topic: 'energie', front: 'Wie leitet man die Energiefunktion her?', back: 'Bewegungsgleichung mit $\\dot x$ multiplizieren und über die Zeit integrieren: $$\\tfrac12 m x_2^2 + \\tfrac12 c x_1^2 + \\tfrac14 c a x_1^4 = \\text{const}$$' },
+      { topic: 'konstruktion', front: 'Welche Analogie hilft beim Konstruieren eines Phasenportraits?', back: 'Ein <b>Ball</b>, der auf einer Bahn mit dem Profil $E_{pot}(x)$ rollt.' },
+      { topic: 'gleichgewicht', front: 'Welcher Punkttyp gehört zu Minimum bzw. Maximum von $E_{pot}$?', back: 'Minimum: <b>Zentrum</b>. Maximum: <b>Sattelpunkt</b>.' },
+      { topic: 'gleichgewicht', front: 'Was ist eine Separatrix?', back: 'Die Phasenkurve durch einen Sattelpunkt. Sie trennt Gebiete unterschiedlichen Verhaltens.' },
+      { topic: 'symmetrie', front: 'Welche Symmetrien haben Phasenportraits von $\\ddot x + f(x) = 0$?', back: 'Immer zur $x_1$ Achse. Zur $x_2$ Achse nur bei $f(-x) = -f(x)$.' }
+    ],
+    multi: [
+      { topic: 'gleichgewicht', q: 'Welche Gleichgewichtslagen hat $\\ddot x = x - x^3$?', right: ['$x = 0$ (Sattel)', '$x = 1$ (Zentrum)', '$x = -1$ (Zentrum)'], wrong: ['$x = 0$ (Zentrum)', '$x = 2$ (Sattel)', '$x = \\sqrt 2$ (Zentrum)'] },
+      { topic: 'phasenportrait', q: 'Was kann man aus der Phasenellipse des linearen Schwingers ablesen?', right: ['Amplitude $C$', 'Maximalgeschwindigkeit $\\omega C$', 'Eigenkreisfrequenz $\\omega$ als Verhältnis der Halbmesser'], wrong: ['Die Periodendauer direkt an der Kurve', 'Die Masse $m$', 'Die Anfangszeit $t_0$'] },
+      { topic: 'energie', q: 'Für welche Systeme bleibt die Energie $E(x_1, x_2)$ entlang einer Phasenkurve konstant?', right: ['$\\ddot x + x = 0$', '$\\ddot x + x + x^3 = 0$', '$\\ddot x + \\sin x = 0$'], wrong: ['$\\ddot x + 0{,}1\\dot x + x = 0$', '$\\ddot x - (1 - x^2)\\dot x + x = 0$', '$\\ddot x + x = \\cos t$'] },
+      { topic: 'konstruktion', q: 'Ein Ball rollt im Potential mit zwei Mulden. Was ist möglich?', right: ['Er pendelt in einer Mulde (geschlossene Kurve um ein Zentrum)', 'Mit genug Energie pendelt er über beide Mulden', 'Mit genau der Sattelenergie läuft er auf der Separatrix'], wrong: ['Er kommt ohne Dämpfung irgendwann in einer Mulde zur Ruhe', 'Er wird ohne Energiezufuhr immer schneller'] }
     ],
     statements: [
       { topic: 'phasenportrait', text: 'Die Phasenkurven des ungedämpften linearen EMS sind Ellipsen.', correct: true },
-      { topic: 'phasenportrait', text: 'Die Periodendauer lässt sich direkt aus dem Phasenportrait ablesen.', correct: false, why: 'Die Zeit ist nur Parameter, T ist nicht direkt ablesbar.' },
-      { topic: 'phasenportrait', text: 'Der Halbmesser der Ellipse in ẋ Richtung ist ωC.', correct: true },
+      { topic: 'phasenportrait', text: 'Die Periodendauer lässt sich direkt aus dem Phasenportrait ablesen.', correct: false, why: 'Die Zeit ist nur Parameter, $T$ ist nicht direkt ablesbar.' },
+      { topic: 'phasenportrait', text: 'Der Halbmesser der Ellipse in $\\dot x$ Richtung ist $\\omega C$.', correct: true },
       { topic: 'energie', text: 'Bei konservativen Systemen ist die Gesamtenergie entlang einer Phasenkurve konstant.', correct: true },
       { topic: 'gleichgewicht', text: 'Ein Maximum der potentiellen Energie ist ein Zentrum.', correct: false, why: 'Maximum: Sattelpunkt. Minimum: Zentrum.' },
       { topic: 'gleichgewicht', text: 'Die Separatrix trennt Bereiche unterschiedlichen Bewegungsverhaltens.', correct: true },
-      { topic: 'gleichgewicht', text: 'In einem singulären Punkt gilt ẋ = 0.', correct: true },
-      { topic: 'gleichgewicht', text: 'Ein System ẋ = f(x, t) heißt autonom.', correct: false, why: 'Mit expliziter Zeitabhängigkeit ist es nichtautonom.' },
-      { topic: 'symmetrie', text: 'Phasenportraits von ẍ + f(x) = 0 sind immer symmetrisch zur x₁ Achse.', correct: true },
-      { topic: 'symmetrie', text: 'Phasenportraits von ẍ + f(x) = 0 sind immer symmetrisch zur x₂ Achse.', correct: false, why: 'Nur wenn f punktsymmetrisch ist.' },
-      { topic: 'konstruktion', text: 'Alle Phasenkurven eines konservativen Systems sind geschlossen, ohne Ausnahme.', correct: false, why: 'Die Separatrix ist die Ausnahme.' },
-      { topic: 'symmetrie', text: 'x₁(t) lässt sich für nichtlineare konservative Systeme meistens nur numerisch berechnen.', correct: true }
+      { topic: 'gleichgewicht', text: 'In einem singulären Punkt gilt $\\dot{\\mathbf x} = 0$.', correct: true },
+      { topic: 'gleichgewicht', text: 'Ein System $\\dot{\\mathbf x} = f(\\mathbf x, t)$ heißt autonom.', correct: false, why: 'Mit expliziter Zeitabhängigkeit ist es nichtautonom.' },
+      { topic: 'symmetrie', text: 'Phasenportraits von $\\ddot x + f(x) = 0$ sind immer symmetrisch zur $x_1$ Achse.', correct: true },
+      { topic: 'symmetrie', text: 'Phasenportraits von $\\ddot x + f(x) = 0$ sind immer symmetrisch zur $x_2$ Achse.', correct: false, why: 'Nur wenn $f$ punktsymmetrisch ist.' },
+      { topic: 'konstruktion', text: 'Alle Phasenkurven eines konservativen Systems sind geschlossen, ohne Ausnahme.', correct: false, why: 'Die Separatrix und Kurven über Kuppen hinweg sind Ausnahmen.' },
+      { topic: 'symmetrie', text: '$x_1(t)$ lässt sich für nichtlineare konservative Systeme meistens nur numerisch berechnen.', correct: true },
+      { topic: 'duffing', text: 'Beim Duffing Schwinger mit $a > 0$ steigt die Frequenz mit der Amplitude.', correct: true },
+      { topic: 'periodendauer', text: 'Beim linearen ungedämpften Schwinger hängt die Periodendauer von der Amplitude ab.', correct: false, why: 'Linear: $T = 2\\pi/\\omega$, unabhängig von der Amplitude.' }
     ],
     mcq: [
       { topic: 'gleichgewicht', q: 'Welcher Typ ist der mittlere Gleichgewichtspunkt bei einer Doppelmulde der potentiellen Energie?', options: ['Sattelpunkt', 'Zentrum', 'Stabiler Strudel', 'Grenzzykel'] },
-      { topic: 'energie', q: 'Wie erhält man die Energiefunktion aus m·ẍ + c·x(1 + a·x²) = 0?', options: ['Mit ẋ multiplizieren und über die Zeit integrieren', 'Zweimal nach x ableiten', 'Fouriertransformation', 'Mit x multiplizieren und differenzieren'] }
+      { topic: 'energie', q: 'Wie erhält man die Energiefunktion aus $m\\ddot x + c\\,x(1 + a x^2) = 0$?', options: ['Mit $\\dot x$ multiplizieren und über die Zeit integrieren', 'Zweimal nach $x$ ableiten', 'Fouriertransformation', 'Mit $x$ multiplizieren und differenzieren'] }
     ]
   },
   /* ===================================================================== */
