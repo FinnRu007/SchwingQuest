@@ -12,8 +12,8 @@
   const E_EMPTY = 0, E_GROUND = 1, E_PLAT = 2, E_GATE = 3, E_BRIDGE_OFF = 4, E_BRIDGE = 5, E_QB = 6, E_QB_USED = 7, E_SPIKE = 8, E_WALL = 9;
   const SOLID = new Set([E_GROUND, E_PLAT, E_GATE, E_BRIDGE, E_QB, E_QB_USED, E_WALL]);
 
-  const TYPE_MULT = { mc: 1, tf: 1.25, ms: 1.25, graph: 1.2, number: 1.6, formula: 1.5, sim: 1.8, card: 0 };
-  const TYPE_XP = { mc: 8, tf: 10, ms: 10, graph: 9, number: 14, formula: 12, sim: 16, card: 5 };
+  const TYPE_MULT = { mc: 1, tf: 1.25, ms: 1.25, pick: 1.3, graph: 1.2, number: 1.6, formula: 1.5, sim: 1.8, card: 0 };
+  const TYPE_XP = { mc: 8, tf: 10, ms: 10, pick: 11, graph: 9, number: 14, formula: 12, sim: 16, card: 5 };
 
   /* Weltlooks: Himmel, drei Hintergrundebenen, Boden, Deko */
   const THEMES = {
@@ -226,7 +226,7 @@
   A.hasSave = () => !!S.data.adv;
   A.start = function (worldId, fresh) {
     const st = K.stats();
-    const GEN = 8; // Version des Levelgenerators: alte Spielstände bekommen ein neues Level
+    const GEN = 9; // Version des Levelgenerators: alte Spielstände bekommen ein neues Level
     if (fresh || !S.data.adv || S.data.adv.world !== worldId || S.data.adv.gen !== GEN) {
       S.data.adv = { world: worldId, seed: Math.floor(Math.random() * 1e9), cp: null, hp: st.maxHp, coins: 0, coinTotal: 0, runes: 0, jokers: st.fifty, solved: {}, learned: [], correct: 0, answered: 0, xp: 0, helps: 0, gen: GEN, started: Date.now() };
       S.world(worldId).runs++;
@@ -449,6 +449,7 @@
         '<p><b>Steuerung:</b> A/D oder Pfeiltasten laufen · Leertaste oder W springen · E benutzen · N Notizbuch · Esc Pause</p>' +
         '<p><b>So lernst du hier:</b> Sammle die leuchtenden <b>📜 Wissensrollen</b>. Jede erklärt dir ein Thema und landet in deinem Notizbuch. Gegner, Tore und Maschinen fragen nur Themen ab, die du schon gefunden hast.</p>' +
         '<p>Weißt du nicht weiter, gibt dir <b>💡 Denkanstoß</b> einen Hinweis, ohne die Lösung zu verraten. Ein zweiter Klick zeigt Ansatz und Formeln. Jede Stufe kostet 5 LP, und die Aufgabe bringt nur halbe XP. Nach der Antwort erfährst du, warum die Lösung stimmt.</p>' +
+        '<p><b>Gegner lohnen sich:</b> Jeder besiegte Gegner lässt Beute fallen (🛡️ Schild, 💡 Gratis-Denkanstoß, 🗡️ Schaden, 🧪 Heilung, 🎲 Joker) und einen ◆ Wissenssplitter zum Thema seiner Fragen. Am Boss treffen Kristall-Fragen zu diesen Themen härter. Richtige Antworten in Folge bauen eine 🔥 Kombo auf (mehr Schaden). Jeder ausgelassene Gegner macht den Boss stärker.</p>' +
         '<p><b>Achtung:</b> Fällst du (0 LP), beginnt das Kapitel von vorn. Lagerfeuer heilen und speichern deinen Stand, falls du zwischendurch aufhörst.</p>',
       button: 'Los geht\'s'
     });
@@ -537,7 +538,7 @@
     const e = G.lvl.ents.find((q) => q.type === 'qblock' && q.tx === hd.tx && q.ty === hd.ty);
     if (!e || G.overlay) return;
     task({
-      title: '❓ Fragenblock', sub: 'Bonusfrage: richtig gibt 5 Münzen. Falsch kostet nichts.', types: ['mc', 'tf', 'graph'], easy: e.easy, noPenalty: true,
+      title: '❓ Fragenblock', sub: 'Bonusfrage: richtig gibt 5 Münzen. Falsch kostet nichts.', types: ['mc', 'tf', 'graph', 'pick'], easy: e.easy, noPenalty: true,
       onResult: (ok) => { if (ok) { G.save.coins += 5; G.save.coinTotal = (G.save.coinTotal || 0) + 5; } G.lvl.grid[e.tx][e.ty] = E_QB_USED; solve(e); }
     });
   }
@@ -548,6 +549,7 @@
     e.stun = 0;
     if (!e.maxHp) { e.maxHp = e.easy ? 20 : 32; e.hp = e.maxHp; }
     let streak = 0;
+    const fought = new Set();
     const freeFirst = stomp;
     if (stomp) { e.hp -= 8; burst(e.x + e.w / 2, e.y, '#f2c14e', 10); }
     const arena = el('div', { class: 'battle-arena' });
@@ -567,12 +569,13 @@
         title: e.icon + ' Kampf: ' + e.name,
         sub: first && freeFirst ? 'Volltreffer von oben! Der erste Fehler in diesem Kampf kostet nichts.' : 'Jede richtige Antwort ist ein Treffer, jede falsche trifft dich.',
         header: () => arena,
-        types: ['mc', 'tf', 'graph', 'ms'], easy: e.easy, noPenalty: first && freeFirst, dmg: 9, retreat: true,
+        types: ['mc', 'tf', 'graph', 'ms', 'pick', 'graph', 'pick'], easy: e.easy, noPenalty: first && freeFirst, dmg: 9, retreat: true,
         onAnswered: (ok, info) => {
           if (ok) {
             streak++;
             const crit = Math.random() < G.st.crit;
-            let d = (G.st.baseDmg + G.save.runes) * (TYPE_MULT[info.type] || 1) * (1 + Math.max(0, streak - 1) * G.st.streakBonus) * (crit ? G.st.critMult : 1);
+            fought.add(info.topic);
+            let d = (G.st.baseDmg + G.save.runes + (G.save.dmgBonus || 0)) * (TYPE_MULT[info.type] || 1) * (1 + Math.max(0, streak - 1) * G.st.streakBonus) * comboMult() * (crit ? G.st.critMult : 1);
             d = Math.round(d); e.hp -= d; drawArena(true, false);
             return (crit ? '💥 Kritisch! ' : '⚔️ ') + '−' + d + ' für ' + e.name;
           }
@@ -582,7 +585,7 @@
         nextLabel: () => (e.hp <= 0 ? '🏆 Sieg! Weiter ➜' : G.save.hp <= 0 ? 'Weiter' : 'Nächste Runde ➜'),
         onRetreat: () => { const p = G.p; p.vx = (p.x < e.x ? -1 : 1) * 380; p.vy = -300; p.inv = 1.6; e.vx = (p.x < e.x ? 1 : -1) * Math.abs(e.vx); say('↩ Rückzug! Der Gegner wartet auf dich.', 2.2); },
         onResult: () => {
-          if (e.hp <= 0) { burst(e.x + e.w / 2, e.y + e.h / 2, '#f2c14e', 24); G.save.coins += e.easy ? 2 : 4; solve(e); say('🏆 ' + e.name + ' besiegt!', 2); return; }
+          if (e.hp <= 0) { burst(e.x + e.w / 2, e.y + e.h / 2, '#f2c14e', 24); G.save.coins += e.easy ? 2 : 4; solve(e); dropLoot(e, fought); return; }
           if (G.save.hp <= 0) return;
           setTimeout(() => { if (!G.overlay) round(false); }, 20);
         }
@@ -590,6 +593,29 @@
     };
     round(true);
   }
+  /* ---------- Beute: besiegte Gegner machen dich für diesen Lauf stärker ---------- */
+  const LOOT = [
+    { id: 'shield', icon: '🛡️', name: 'Schild-Ladung', desc: 'fängt den nächsten Fehler ab', apply: (s) => { s.shields = (s.shields || 0) + 1; } },
+    { id: 'hint', icon: '💡', name: 'Gratis-Denkanstoß', desc: 'ein Denkanstoß ohne Kosten', apply: (s) => { s.freeHints = (s.freeHints || 0) + 1; } },
+    { id: 'dmg', icon: '🗡️', name: 'Scharfe Klinge', desc: '+2 Schaden für diesen Lauf', apply: (s) => { s.dmgBonus = (s.dmgBonus || 0) + 2; } },
+    { id: 'heal', icon: '🧪', name: 'Heiltrank', desc: '+20 LP', apply: (s) => { s.hp = Math.min(G.maxHp, s.hp + 20); } },
+    { id: 'joker', icon: '🎲', name: 'Joker', desc: '+1 Joker 50:50', apply: (s) => { s.jokers++; } }
+  ];
+  function comboMult() { return 1 + Math.min(10, G.save.combo || 0) * 0.08; }
+  function dropLoot(e, topics, big) {
+    const s = G.save;
+    s.shards = s.shards || {};
+    const names = [];
+    topics.forEach((tp) => { if (tp && tp !== '*') { s.shards[tp] = (s.shards[tp] || 0) + (big ? 2 : 1); names.push(C.topicInfo(tp).name); } });
+    const R = U.makeRng();
+    const items = big ? R.sample(LOOT, 2) : [R.pick(LOOT)];
+    items.forEach((it) => it.apply(s));
+    S.save();
+    const txt = items.map((it) => it.icon + ' ' + it.name).join(', ') + (names.length ? ' · ◆ Splitter: ' + names.join(', ') : '');
+    say('🏆 ' + e.name + ' besiegt! Beute: ' + txt, 4);
+    for (let i = 0; i < 12; i++) G.particles.push({ x: e.x + e.w / 2, y: e.y, vx: (Math.random() - 0.5) * 200, vy: -200 - Math.random() * 200, life: 1, color: '#c792ea', size: 7 });
+  }
+
   /* Golem: eine große Aufgabe in Schritten, jeder richtige Schritt bricht ein Stück ab */
   function fightChain(e) {
     if (!e.chain) {
@@ -627,7 +653,7 @@
         onRetreat: () => { const p = G.p; p.vx = (p.x < e.x ? -1 : 1) * 380; p.vy = -300; p.inv = 1.6; say('↩ Rückzug! Dein Fortschritt am Golem bleibt.', 2.2); },
         onResult: () => {
           if (e.step >= e.maxHp) {
-            burst(e.x + e.w / 2, e.y + e.h / 2, '#c9a26a', 40); G.save.coins += 10; G.save.runes++;
+            burst(e.x + e.w / 2, e.y + e.h / 2, '#c9a26a', 40); G.save.coins += 10; G.save.runes++; dropLoot(e, new Set([ch.topic]), true);
             const xp = S.gainXp(25); G.save.xp += xp.amount; solve(e); say('🏆 ' + e.name + ' besiegt! +1 Rune, +' + xp.amount + ' XP', 3); return;
           }
           if (G.save.hp <= 0) return;
@@ -674,9 +700,9 @@
 
   /* ---------- Boss ---------- */
   const BOSS_PHASES = [
-    { above: 0.66, types: ['mc', 'tf', 'graph'], name: 'Phase 1: Verständnis', rate: 2.6 },
+    { above: 0.66, types: ['mc', 'tf', 'graph', 'pick'], name: 'Phase 1: Verständnis', rate: 2.6 },
     { above: 0.33, types: ['number', 'formula'], name: 'Phase 2: Rechnen und Formeln', rate: 2.1 },
-    { above: -1, types: ['sim', 'number', 'graph'], name: 'Phase 3: Alles oder nichts', rate: 1.7 }
+    { above: -1, types: ['sim', 'number', 'graph', 'pick'], name: 'Phase 3: Alles oder nichts', rate: 1.7 }
   ];
   function enterArena(resume) {
     const a = G.lvl.arena;
@@ -684,11 +710,13 @@
     const boss = G.lvl.ents.find((e) => e.type === 'boss');
     if (!boss) return;
     G.boss = boss;
-    boss.maxHp = Math.round((120 + 40 * G.save.world) * Math.max(1, G.st.baseDmg / 10)); boss.hp = G.save.bossHp || boss.maxHp; boss.fire = 2; boss.cx = (a.x0 + 15) * TILE;
+    const alive = G.lvl.ents.filter((q) => (q.type === 'enemy' || q.type === 'golem') && !q.gone).length;
+    G.bossBoost = alive;
+    boss.maxHp = Math.round((120 + 40 * G.save.world) * Math.max(1, G.st.baseDmg / 10) * (1 + 0.06 * alive)); boss.hp = G.save.bossHp || boss.maxHp; boss.fire = 2; boss.cx = (a.x0 + 15) * TILE;
     for (let y = 0; y < ROWS - a.h; y++) G.lvl.grid[a.x0 - 1][y] = E_WALL;
     if (resume) { G.p.x = (a.x0 + 2) * TILE; G.p.y = (ROWS - a.h) * TILE - 40; }
     G.save.bossActive = true; S.save();
-    say(G.boss.icon + ' ' + G.boss.name + ' erwacht! Berühre die Resonanz-Kristalle, um ihn mit Wissen zu treffen. Weiche den Wellen aus.', 4.5);
+    say(G.boss.name + ' erwacht!' + (G.bossBoost ? ' Du hast ' + G.bossBoost + ' Gegner ausgelassen: +' + Math.round(G.bossBoost * 6) + ' % Boss-Leben.' : ' Alle Gegner besiegt: der Boss ist geschwächt.') + ' Kristalle zu Themen mit ◆ Splittern treffen härter.', 5.5);
     SQ.sfx.win();
   }
   function exitArena() {
@@ -727,11 +755,12 @@
         e.cd = ok ? 4 : 2.5;
         if (ok) {
           const crit = Math.random() < G.st.crit;
-          let dmg = (G.st.baseDmg + G.save.runes * 2) * (TYPE_MULT[info.type] || 1) * (crit ? G.st.critMult : 1);
+          const sh = Math.min(4, (G.save.shards || {})[info.topic] || 0);
+          let dmg = (G.st.baseDmg + G.save.runes * 2 + (G.save.dmgBonus || 0)) * (TYPE_MULT[info.type] || 1) * (1 + 0.25 * sh) * comboMult() * (crit ? G.st.critMult : 1);
           dmg = Math.round(dmg);
           b.hp -= dmg; G.save.bossHp = b.hp;
           burst(b.x + b.w / 2, b.y + b.h / 2, crit ? '#ff9f1c' : '#5bc0eb', 30);
-          say((crit ? '💥 KRITISCH! ' : '⚡ Treffer! ') + '−' + dmg + ' für ' + b.name, 2.5);
+          say((crit ? '💥 KRITISCH! ' : '⚡ Treffer! ') + '−' + dmg + ' für ' + b.name + (sh ? ' (◆×' + sh + ' Splitter-Bonus)' : ''), 2.5);
           if (b.hp <= 0) setTimeout(victory, 600);
         }
         S.save();
@@ -786,8 +815,8 @@
     showOverlayNode(box);
     SQ.tasks.render(body, t, {
       fifty: () => save.jokers, useFifty: () => { if (save.jokers <= 0) return false; save.jokers--; S.save(); return true; },
-      helpCost: o.noPenalty ? 'halbe XP' : '−5 LP, halbe XP',
-      onHelp: () => { save.helps = (save.helps || 0) + 1; if (!o.noPenalty) hurt(5, 'answer'); S.save(); },
+      helpCost: save.freeHints > 0 ? 'gratis, ' + save.freeHints + ' übrig' : o.noPenalty ? 'halbe XP' : '−5 LP, halbe XP',
+      onHelp: () => { save.helps = (save.helps || 0) + 1; if (save.freeHints > 0) { save.freeHints--; t.freeHint = true; } else if (!o.noPenalty) hurt(5, 'answer'); S.save(); },
       onAttemptFail: () => { if (!o.noPenalty) hurt(4, 'answer'); },
       onAnswer: (result) => { try { handle(result); } catch (err) { console.error(err); const b = el('button', { class: 'btn primary big', text: 'Weiter spielen ➜', onclick: () => { closeOverlay(); o.onResult(!!result.correct, { type: t.type }); } }); box.appendChild(el('div', { class: 'adv-sticky' }, b)); } }
     });
@@ -796,16 +825,23 @@
         if (retreatBtn) retreatBtn.remove();
         if (result.parts) result.parts.forEach((q) => S.record(q.topic, null, q.correct)); else S.record(t.topic, t.tplId, result.correct);
         save.answered++; if (result.correct) save.correct++;
-        const xp = S.gainXp(Math.round((result.correct ? TYPE_XP[t.type] : 2) * (picked.echo ? 1.5 : 1) * (result.helped ? 0.5 : 1)));
+        const xp = S.gainXp(Math.round((result.correct ? TYPE_XP[t.type] : 2) * (picked.echo ? 1.5 : 1) * (result.helped && !t.freeHint ? 0.5 : 1)));
         save.xp += xp.amount;
         let extra = '+' + xp.amount + ' XP';
-        if (result.correct) { SQ.sfx.good(); if (G.st.healOnHit) save.hp = Math.min(G.maxHp, save.hp + G.st.healOnHit); }
-        else if (!o.noPenalty) { const d = hurt(o.dmg || 8, 'answer'); extra += ' · −' + d + ' LP'; }
+        if (result.correct) { SQ.sfx.good(); save.combo = (save.combo || 0) + 1; save.bestCombo = Math.max(save.bestCombo || 0, save.combo); if (G.st.healOnHit) save.hp = Math.min(G.maxHp, save.hp + G.st.healOnHit); if (save.combo > 1) extra += ' · 🔥 Kombo ' + save.combo; }
+        else {
+          if (save.combo >= 3) extra += ' · Kombo ' + save.combo + ' gerissen';
+          save.combo = 0;
+          if (!o.noPenalty) {
+            if (save.shields > 0) { save.shields--; extra += ' · 🛡️ Schild fängt den Treffer ab'; }
+            else { const d = hurt(o.dmg || 8, 'answer'); extra += ' · −' + d + ' LP'; }
+          }
+        }
         if (xp.ups) { extra += ' · ⭐ LEVEL UP!'; U.toast('⭐ Level ' + S.data.level + '! Ein neuer Skillpunkt wartet im Skilltree.', 'gold'); }
         S.save();
-        const more = o.onAnswered ? o.onAnswered(result.correct, { type: t.type }) : '';
+        const more = o.onAnswered ? o.onAnswered(result.correct, { type: t.type, topic: t.topic }) : '';
         if (more) extra = more + ' · ' + extra;
-        const close = () => { closeOverlay(); o.onResult(result.correct, { type: t.type }); if (G.save.hp <= 0 && !G.overlay) faint(); };
+        const close = () => { closeOverlay(); o.onResult(result.correct, { type: t.type, topic: t.topic }); if (G.save.hp <= 0 && !G.overlay) faint(); };
         if (o.noFeedback) { setTimeout(close, 300); return; }
         const f = SQ.tasks.feedback(t, result, extra);
         fb.appendChild(f);
@@ -1121,6 +1157,13 @@
     g.fillStyle = '#f2c14e'; g.fillText('🪙 ' + s.coins, 204, 37);
     g.fillStyle = '#e8e6f0'; g.fillText('🎲 ' + s.jokers, 262, 37);
     g.fillText('ᚱ ' + s.runes, 312, 37);
+    // zweite Zeile: Kombo, Schild, Gratis-Denkanstöße, Splitter
+    const shardN = Object.values(s.shards || {}).reduce((a, b) => a + b, 0);
+    g.fillStyle = 'rgba(15,18,36,0.72)'; roundRect(g, 10, 60, 420, 26, 8); g.fill();
+    g.font = 'bold 13px system-ui'; g.fillStyle = (s.combo || 0) >= 3 ? '#ff9f1c' : '#e8e6f0';
+    g.fillText('🔥 Kombo ' + (s.combo || 0) + ' (×' + comboMult().toFixed(2).replace('.', ',') + ')', 22, 78);
+    g.fillStyle = '#e8e6f0'; g.fillText('🛡️ ' + (s.shields || 0), 190, 78); g.fillText('💡 ' + (s.freeHints || 0), 240, 78);
+    g.fillStyle = '#c792ea'; g.fillText('◆ ' + shardN + ' Splitter', 290, 78);
     g.fillStyle = '#f2c14e'; g.fillText('Lv ' + S.data.level, 360, 37);
     // Welt
     g.fillStyle = 'rgba(15,18,36,0.72)'; roundRect(g, VW - 290, 10, 280, 30, 10); g.fill();
@@ -1137,8 +1180,8 @@
     if (G.msg) {
       g.font = 'bold 15px system-ui'; const tw = Math.min(VW - 40, g.measureText(G.msg.text).width + 30);
       g.globalAlpha = Math.min(1, G.msg.t * 2);
-      g.fillStyle = 'rgba(15,18,36,0.88)'; roundRect(g, VW / 2 - tw / 2, 66, tw, 32, 10); g.fill();
-      g.fillStyle = '#f2c14e'; g.textAlign = 'center'; g.fillText(G.msg.text, VW / 2, 87, VW - 60);
+      g.fillStyle = 'rgba(15,18,36,0.88)'; roundRect(g, VW / 2 - tw / 2, 96, tw, 32, 10); g.fill();
+      g.fillStyle = '#f2c14e'; g.textAlign = 'center'; g.fillText(G.msg.text, VW / 2, 117, VW - 60);
       g.globalAlpha = 1;
     }
   }

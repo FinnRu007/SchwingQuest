@@ -37,9 +37,10 @@
   };
 
   /* Floquet: Spur der Monodromiematrix über eine Periode. |Spur| > 2 heißt instabil. */
-  P.floquetTrace = function (f, period) {
-    const a = P.integrate(f, [1, 0], 0, period, period / 2000);
-    const b = P.integrate(f, [0, 1], 0, period, period / 2000);
+  P.floquetTrace = function (f, period, steps) {
+    const h = period / (steps || 2000);
+    const a = P.integrate(f, [1, 0], 0, period, h);
+    const b = P.integrate(f, [0, 1], 0, period, h);
     return a.y[a.y.length - 1][0] + b.y[b.y.length - 1][1];
   };
 
@@ -129,6 +130,7 @@
     if (spec.xlabel) { ctx.textAlign = 'right'; ctx.fillText(spec.xlabel, W - pad.r, H - 6); }
     if (spec.ylabel) { ctx.save(); ctx.translate(12, pad.t + 4); ctx.textAlign = 'left'; ctx.fillText(spec.ylabel, 0, 8); ctx.restore(); }
     if (spec.title) { ctx.textAlign = 'left'; ctx.fillText(spec.title, pad.l, 14); }
+    return { px, py, xr, yr, pad, W, H };
   };
 
   /* Funktionsgraph aus f(x) */

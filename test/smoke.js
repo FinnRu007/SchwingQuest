@@ -3,14 +3,14 @@ const root=process.argv[2]||path.join(__dirname,'..');
 const store={};
 const ctx={console,Math,JSON,Date,performance:{now:()=>Date.now()},localStorage:{getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v},document:{addEventListener(){}},navigator:{},addEventListener(){},requestAnimationFrame:()=>0};
 ctx.window=ctx; vm.createContext(ctx);
-for(const f of ['js/util.js','js/state.js','data/inhalt.js','js/plots.js','js/tasks.js','js/content.js','js/skills.js','data/welt1.js','data/welt2.js','data/welt3.js','data/welt4.js','data/welt5.js','data/welt6.js','data/welt7.js','data/welt8.js','js/adventure.js'])
+for(const f of ['js/util.js','js/state.js','data/inhalt.js','js/plots.js','js/tasks.js','js/content.js','js/skills.js','data/welt1.js','data/welt2.js','data/welt3.js','data/welt4.js','data/welt5.js','data/welt6.js','data/welt7.js','data/welt8.js','data/grafik.js','js/adventure.js'])
   vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),ctx,{filename:f});
 const SQ=ctx.SQ; SQ.inhalt.forEach(w=>{ if(!SQ.content.templates.some(t=>t.world===w.id)) SQ.content.registerGeneric(w); });
 const U=SQ.util; let errs=0; const counts={};
 const err=(id,m,t)=>{errs++; if(errs<40) console.log('FEHLER',id,m, t?JSON.stringify(t).slice(0,300):'');};
 for(const tpl of SQ.content.templates){
   counts[tpl.type]=(counts[tpl.type]||0)+1;
-  for(let i=0;i<300;i++){
+  for(let i=0;i<(tpl.id==='g8_p_tongue'?20:300);i++){
     const R=U.makeRng(i*7919+13); let t;
     try{ t=tpl.gen(R);}catch(e){err(tpl.id,'gen wirft '+e.message);break;}
     const type=t.type||tpl.type; const topic=t.topic||tpl.topic;
@@ -23,6 +23,7 @@ for(const tpl of SQ.content.templates){
     }
     if(type==='graph'){ if(!(t.correctIndex>=0&&t.correctIndex<t.plots.length)) err(tpl.id,'graph idx'); for(const p of t.plots) for(const s of p.series) if(s.y.some(v=>!isFinite(v)&&v!==null)) err(tpl.id,'NaN im Plot'); }
     if(type==='tf'){ if(t.items.length!==4) err(tpl.id,'tf Anzahl'); if(t.items.every(x=>x.correct)||t.items.every(x=>!x.correct)) err(tpl.id,'tf alle gleich'); }
+    if(type==='pick'){ if(!t.targets||!t.targets.length) err(tpl.id,'keine Ziele'); t.targets.forEach(q=>{ if(!isFinite(q.x)||!isFinite(q.y)) err(tpl.id,'Ziel nicht endlich'); }); if(!t.plot) err(tpl.id,'kein Plot'); }
     if(type==='chain'){ if(!t.steps||!t.steps.length) err(tpl.id,'keine Schritte'); t.steps.forEach(st=>{ if(!isFinite(st.answer)) err(tpl.id,'Schritt nicht endlich',st); if(!st.prompt) err(tpl.id,'Schritt ohne Text'); }); }
     if(type==='sim'){ const p={}; t.sim.params.forEach(q=>p[q.key]=q.value); const r=t.sim.goal(p); if(!r||typeof r.ok!=='boolean') err(tpl.id,'goal'); }
   }

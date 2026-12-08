@@ -9,6 +9,7 @@
   };
   T.typeIcons = { mc: '⚔️', tf: '⚖️', number: '🧮', formula: '⚒️', graph: '📈', sim: '🔧', card: '🃏', ms: '☑️' };
   T.typeNames.ms = 'Mehrfachauswahl';
+  T.typeNames.pick = 'Diagramm-Klick'; T.typeIcons.pick = '🎯';
 
   /* Hilfsfunktion: Multiple Choice aus richtiger Antwort und Ablenkern */
   T.makeMc = function (R, o) {
@@ -427,6 +428,42 @@
     root.appendChild(el('div', { class: 'task-tools' }, flip, no, yes));
   }
 
+  /* ---------- Klick ins Diagramm ----------
+   * task.plot: Diagramm-Spezifikation, task.targets: [{x, y}] richtige Stellen (Datenkoordinaten),
+   * task.tolPx: Toleranz in Pixeln, task.axisOnly: 'x' oder 'y' (nur diese Koordinate zählt) */
+  function renderPick(root, task, ctx) {
+    header(task, root);
+    const cv = el('canvas', { class: 'pick-canvas' });
+    root.appendChild(el('div', { class: 'muted small', text: 'Klicke direkt in das Diagramm.' + (task.targets.length > 1 ? ' Eine der richtigen Stellen genügt.' : '') }));
+    root.appendChild(cv);
+    let tr = null, done = false, guess = null;
+    const redraw = () => {
+      const spec = Object.assign({}, task.plot, { series: task.plot.series.slice() });
+      tr = P.draw(cv, spec);
+      const g = cv.getContext('2d');
+      if (guess) { g.fillStyle = done ? (guess.ok ? '#9bc53d' : '#ef6f6c') : '#f2c14e'; g.beginPath(); g.arc(guess.cx, guess.cy, 7, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); }
+      if (done) task.targets.forEach((t0) => {
+        g.strokeStyle = '#9bc53d'; g.lineWidth = 3;
+        if (task.axisOnly === 'x') { g.setLineDash([5, 4]); g.beginPath(); g.moveTo(tr.px(t0.x), tr.pad.t); g.lineTo(tr.px(t0.x), tr.H - tr.pad.b); g.stroke(); g.setLineDash([]); }
+        else if (task.axisOnly === 'y') { g.setLineDash([5, 4]); g.beginPath(); g.moveTo(tr.pad.l, tr.py(t0.y)); g.lineTo(tr.W - tr.pad.r, tr.py(t0.y)); g.stroke(); g.setLineDash([]); }
+        else { g.beginPath(); g.arc(tr.px(t0.x), tr.py(t0.y), task.tolPx || 16, 0, 7); g.stroke(); }
+      });
+    };
+    requestAnimationFrame(redraw);
+    cv.addEventListener('click', (ev) => {
+      if (done || !tr) return;
+      const r = cv.getBoundingClientRect();
+      const cx = (ev.clientX - r.left) * (cv.clientWidth / r.width), cy = (ev.clientY - r.top) * (cv.clientHeight / r.height);
+      const tol = task.tolPx || 16;
+      const ok = task.targets.some((t0) => {
+        const dx = task.axisOnly === 'y' ? 0 : tr.px(t0.x) - cx, dy = task.axisOnly === 'x' ? 0 : tr.py(t0.y) - cy;
+        return Math.hypot(dx, dy) <= tol;
+      });
+      done = true; guess = { cx, cy, ok }; redraw();
+      ctx.onAnswer({ correct: ok, score: ok ? 1 : 0, given: 'Klick' });
+    });
+  }
+
   /* ---------- Mehrfachauswahl ---------- */
   function renderMs(root, task, ctx) {
     header(task, root);
@@ -499,7 +536,7 @@
     return box;
   };
 
-  const RENDER = { mc: renderMc, tf: renderTf, number: renderNumber, formula: renderFormula, graph: renderGraph, sim: renderSim, card: renderCard, ms: renderMs };
+  const RENDER = { mc: renderMc, tf: renderTf, number: renderNumber, formula: renderFormula, graph: renderGraph, sim: renderSim, card: renderCard, ms: renderMs, pick: renderPick };
   T.render = function (root, task, ctx) {
     U.clear(root);
     const fn = RENDER[task.type];

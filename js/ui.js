@@ -252,7 +252,7 @@
     const m = UI.screen('training', 'Training', toHub);
     const playable = SQ.inhalt.filter((w) => C.playable(w.id));
     let wid = worldId && C.playable(worldId) ? worldId : playable[0].id;
-    const types = ['mc', 'tf', 'number', 'formula', 'graph', 'sim'];
+    const types = ['mc', 'tf', 'ms', 'number', 'formula', 'graph', 'pick', 'sim'];
     let type = 'number';
     m.appendChild(el('p', { class: 'muted', text: 'Hier übst du ohne Lebenspunkte. Antworten zählen trotzdem für deine Themen-Beherrschung und die Wiederholung.' }));
     const sel = el('div', { class: 'train-sel' });
