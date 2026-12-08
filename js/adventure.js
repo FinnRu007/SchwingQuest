@@ -53,13 +53,18 @@
     const scroll = (sx, sh) => { if (ti < topics.length) ents.push({ id: id('scroll'), type: 'scroll', topic: topics[ti++].id, x: sx * TILE + 2, y: topY(sh) - 110, w: 28, h: 110 }); };
     let x = flat(14, h);
     scroll(x + 7, h);
+    x = flat(14, h);
+    // kleiner Kletterabschnitt: zwei Plattformen nach oben, Rolle obendrauf
+    plat(x + 2, h + 2, 3); plat(x + 6, h + 4, 3);
+    scroll(x + 7, h + 5);
+    coinArc(x + 2, h + 2, 3);
+    enemy(x + 11, h, 2, true);
     x = flat(12, h);
-    scroll(x + 2, h);
-    enemy(x + 8, h, 2, true);
-    x = flat(10, h);
-    grid[x + 6][ROWS - h - 4] = E_QB;
-    ents.push({ id: id('qb'), type: 'qblock', tx: x + 6, ty: ROWS - h - 4, x: (x + 6) * TILE, y: (ROWS - h - 4) * TILE, w: TILE, h: TILE, easy: true });
-    scroll(x + 2, h);
+    grid[x + 4][ROWS - h - 3] = E_QB;
+    ents.push({ id: id('qb'), type: 'qblock', tx: x + 4, ty: ROWS - h - 3, x: (x + 4) * TILE, y: (ROWS - h - 3) * TILE, w: TILE, h: TILE, easy: true });
+    // Rolle auf einer Plattform, die man über den Fragenblock erreicht
+    plat(x + 7, h + 5, 3);
+    scroll(x + 8, h + 6);
     x = flat(10, h);
     addGate(x + 6, h, true);
     x = flat(6, h);
@@ -117,14 +122,44 @@
       },
       camp() { h = 3; const x0 = flat(7, h); ents.push({ id: id('camp'), type: 'camp', x: (x0 + 3) * TILE, y: topY(h) - 32, w: 32, h: 32 }); }
     };
+    /* Wissensorte: Rollen liegen abseits des Hauptwegs und wollen erklettert werden */
+    const SPOT = {
+      tower() {
+        h = 3; const x0 = flat(13, h);
+        const left = R.chance(0.5);
+        const a = left ? 2 : 7, b2 = left ? 7 : 2;
+        plat(x0 + a, h + 2, 3); plat(x0 + b2, h + 5, 3); plat(x0 + a, h + 8, 3);
+        scroll(x0 + a + 1, h + 9);
+        coinArc(x0 + b2, h + 6, 3);
+      },
+      island() {
+        h = 3; flat(5, h);
+        const g0 = grid.length; for (let j = 0; j < 10; j++) col(0);
+        flat(5, h);
+        ents.push({ id: id('mover'), type: 'mover', x: g0 * TILE, y: topY(h + 2), w: 96, h: 14, x1: (g0 - 1) * TILE, x2: (g0 + 8) * TILE, vx: 80 });
+        plat(g0 + 4, h + 4, 3);
+        scroll(g0 + 5, h + 5);
+        coinArc(g0 + 1, h + 3, 7);
+      },
+      highpath() {
+        h = 3; const x0 = flat(20, h);
+        for (const sx of [x0 + 5, x0 + 6, x0 + 10, x0 + 11, x0 + 15, x0 + 16]) grid[sx][ROWS - h - 1] = E_SPIKE;
+        plat(x0 + 2, h + 2, 2); plat(x0 + 5, h + 4, 3); plat(x0 + 10, h + 5, 3); plat(x0 + 15, h + 3, 2);
+        scroll(x0 + 11, h + 6);
+        coinArc(x0 + 5, h + 5, 3);
+      }
+    };
+    const spotKinds = R.shuffle(['tower', 'island', 'highpath', 'tower', 'island', 'highpath', 'tower']);
+    let spotI = 0;
     const order = R.shuffle(['enemies', 'enemies', 'enemies', 'gaps', 'gaps', 'gate', 'gate', 'machine', 'forge', 'chest', 'stairs', 'spikes']);
     // Simulations-Hebel nicht zweimal, Rechen-Tore verteilt
     order.forEach((sg, i) => {
       const start = grid.length;
       SEG[sg]();
-      if (ground[start + 1] > 0) scroll(start + 1, ground[start + 1]);
+      if (ti < topics.length && i % 2 === 0) SPOT[spotKinds[spotI++ % spotKinds.length]]();
       if (i % 4 === 3) SEG.camp();
     });
+    while (ti < topics.length) SPOT[spotKinds[spotI++ % spotKinds.length]]();
     SEG.camp();
 
     /* --- Boss-Arena --- */
@@ -286,10 +321,22 @@
     if (p.buffer > 0 && p.coyote > 0) { p.vy = -JUMP; p.buffer = 0; p.coyote = 0; SQ.sfx && tone(); }
     if (!k.jump && p.vy < -200) p.vy += GRAV * 1.6 * dt; // kurzer Sprung bei kurzem Druck
     p.vy = Math.min(MAXFALL, p.vy + GRAV * dt);
+    // bewegliche Plattformen vorrücken
+    let ride = null;
+    for (const m of G.lvl.ents) if (m.type === 'mover') {
+      const nx = m.x + m.vx * dt;
+      if (nx < m.x1 || nx > m.x2) m.vx = -m.vx;
+      m.dx = m.vx * dt; m.x += m.dx;
+    }
+    const prevBottom = p.y + p.h;
     moveX(p, p.vx * dt);
     const r = moveY(p, p.vy * dt);
     p.onGround = !!r.ground;
-    if (p.onGround) { p.coyote = 0.1; if (!onSpike()) p.safe = { x: p.x, y: p.y }; }
+    if (p.vy >= 0) for (const m of G.lvl.ents) if (m.type === 'mover' && p.x + p.w > m.x + 2 && p.x < m.x + m.w - 2 && prevBottom <= m.y + 4 && p.y + p.h >= m.y) {
+      p.y = m.y - p.h; p.vy = 0; p.onGround = true; ride = m;
+    }
+    if (ride) { moveX(p, ride.dx); }
+    if (p.onGround) { p.coyote = 0.1; if (!ride && !onSpike()) p.safe = { x: p.x, y: p.y }; }
     if (r.head) bumpHead(r.head);
     p.anim += Math.abs(p.vx) * dt;
     if (p.inv > 0) p.inv -= dt;
@@ -792,6 +839,13 @@
         g.beginPath(); g.moveTo(e.x + 16, e.y + 22); g.lineTo(e.x + 16 + (e.done ? 12 : -12), e.y + 2); g.stroke(); g.lineWidth = 1;
         emoji(g, '🔧', e.x + 16, e.y - 4 + bob, 18);
         if (!e.done && near(e, 40)) promptE(g, e.x + 16, e.y - 24, 'E: Maschine einstellen');
+        break;
+      }
+      case 'mover': {
+        const th = G.theme;
+        g.fillStyle = th.plat; roundRect(g, e.x, e.y, e.w, e.h, 5); g.fill();
+        g.strokeStyle = 'rgba(91,192,235,0.8)'; g.lineWidth = 2; roundRect(g, e.x, e.y, e.w, e.h, 5); g.stroke(); g.lineWidth = 1;
+        g.fillStyle = 'rgba(91,192,235,0.7)'; g.font = 'bold 11px system-ui'; g.textAlign = 'center'; g.fillText('⇆', e.x + e.w / 2, e.y + 11);
         break;
       }
       case 'scroll': {
