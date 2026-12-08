@@ -80,7 +80,23 @@
     grid.appendChild(menuCard('🎯', 'Training', 'Einzelne Aufgabentypen ohne Kampf üben', () => UI.show('training')));
     grid.appendChild(menuCard('📊', 'Fortschritt', dueCount() + ' Themen zur Wiederholung fällig', () => UI.show('progress')));
     m.appendChild(grid);
-    m.appendChild(el('div', { class: 'hub-foot muted small', html: 'Prüfung Schwingungen: 19.02.2027 · Fortschritt wird lokal im Browser gespeichert.' }));
+    m.appendChild(saveBox());
+    m.appendChild(el('div', { class: 'hub-foot muted small', html: 'Prüfung Schwingungen: 19.02.2027' }));
+  }
+  /* Speicherstatus und Sicherung als Datei */
+  function saveBox() {
+    const d = S.data;
+    const days = d.lastExport ? Math.floor((Date.now() - d.lastExport) / 86400000) : null;
+    const warn = !S.storageOk || (d.stats.answered > 20 && (days === null || days >= 7));
+    const txt = !S.storageOk
+      ? '⚠️ Dieser Browser lässt das Speichern gerade nicht zu (z.B. privates Fenster). Sichere deinen Stand als Datei!'
+      : '💾 Fortschritt wird nach jeder Antwort automatisch in diesem Browser gespeichert' + (d.saved ? ' (zuletzt ' + new Date(d.saved).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }) + ')' : '') + '. ' +
+        (days === null ? 'Noch keine Sicherungsdatei.' : 'Letzte Sicherungsdatei vor ' + (days === 0 ? 'weniger als einem Tag' : days + ' Tag' + (days > 1 ? 'en' : '')) + '.');
+    return el('div', { class: 'save-box' + (warn ? ' warn' : '') },
+      el('div', { class: 'small', text: txt }),
+      el('div', { class: 'row-btns' },
+        el('button', { class: 'btn small primary', text: '⬇️ Spielstand als Datei sichern', onclick: () => { S.downloadSave(); U.toast('Spielstand gespeichert. Leg die Datei z.B. in deinen Schwingungen-Ordner.', 'good'); setTimeout(hub, 300); } }),
+        el('button', { class: 'btn small', text: '⬆️ Spielstand laden', onclick: () => S.uploadSave((e) => { if (e) alert('Das hat nicht geklappt: ' + e.message); else { U.toast('Spielstand geladen', 'good'); hub(); } }) })));
   }
   function waveSvg() {
     let pts = '';
@@ -359,9 +375,9 @@
       m.appendChild(tbl);
     });
     const tools = el('div', { class: 'row-btns' },
-      el('button', { class: 'btn small', text: 'Spielstand exportieren', onclick: () => { prompt('Spielstand (kopieren und sicher aufbewahren):', S.exportJson()); } }),
-      el('button', { class: 'btn small', text: 'Spielstand importieren', onclick: () => { const t = prompt('Spielstand einfügen:'); if (t) { try { S.importJson(t); U.toast('Spielstand geladen', 'good'); progress(); } catch (e) { alert('Das hat nicht geklappt: ' + e.message); } } } }),
-      el('button', { class: 'btn small bad', text: 'Alles zurücksetzen', onclick: () => { if (confirm('Wirklich den gesamten Fortschritt löschen?')) { S.reset(); UI.show('hub'); } } }));
+      el('button', { class: 'btn small primary', text: '⬇️ Spielstand als Datei sichern', onclick: () => S.downloadSave() }),
+      el('button', { class: 'btn small', text: '⬆️ Spielstand aus Datei laden', onclick: () => S.uploadSave((e) => { if (e) alert('Das hat nicht geklappt: ' + e.message); else { U.toast('Spielstand geladen', 'good'); progress(); } }) }),
+      el('button', { class: 'btn small bad', text: 'Alles zurücksetzen', onclick: () => { if (confirm('Wirklich den gesamten Fortschritt löschen? Sichere ihn vorher am besten als Datei.')) { S.reset(); UI.show('hub'); } } }));
     m.appendChild(tools);
   }
   function statCard(label, val) { return el('div', { class: 'stat-card' }, el('div', { class: 'sc-val', text: String(val) }), el('div', { class: 'sc-label', text: label })); }

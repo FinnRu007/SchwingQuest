@@ -22,18 +22,65 @@
   }
 
   S.data = fresh();
+  /*
+   * Speichern: Hauptspeicherstand plus Sicherungskopie (letzter gültiger Stand) im localStorage.
+   * Beim Laden wird die Sicherung genommen, falls der Hauptstand fehlt oder kaputt ist.
+   * Zusätzlich bittet das Spiel den Browser um dauerhaften Speicher, damit nichts automatisch gelöscht wird.
+   */
+  S.storageOk = true;
+  function parse(raw) {
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    return d && typeof d === 'object' && d.version ? d : null;
+  }
   S.load = function () {
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) S.data = Object.assign(fresh(), JSON.parse(raw));
-    } catch (e) { S.data = fresh(); }
+    let d = null;
+    try { d = parse(localStorage.getItem(KEY)); } catch (e) { d = null; }
+    if (!d) { try { d = parse(localStorage.getItem(KEY + '-backup')); } catch (e) { d = null; } }
+    S.data = d ? Object.assign(fresh(), d) : fresh();
+    try { localStorage.setItem(KEY + '-test', '1'); localStorage.removeItem(KEY + '-test'); } catch (e) { S.storageOk = false; }
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* egal */ }
   };
+  let lastBackup = 0;
   S.save = function () {
-    try { localStorage.setItem(KEY, JSON.stringify(S.data)); } catch (e) { /* voll oder gesperrt */ }
+    S.data.saved = Date.now();
+    try {
+      const json = JSON.stringify(S.data);
+      localStorage.setItem(KEY, json);
+      if (Date.now() - lastBackup > 30000) { localStorage.setItem(KEY + '-backup', json); lastBackup = Date.now(); }
+      S.storageOk = true;
+    } catch (e) { S.storageOk = false; }
   };
-  S.reset = function () { S.data = fresh(); S.save(); };
-  S.exportJson = () => JSON.stringify(S.data);
-  S.importJson = function (txt) { S.data = Object.assign(fresh(), JSON.parse(txt)); S.save(); };
+  S.reset = function () { S.data = fresh(); S.save(); try { localStorage.removeItem(KEY + '-backup'); } catch (e) { /* egal */ } };
+  S.exportJson = () => JSON.stringify(Object.assign({ app: 'SchwingQuest', exported: new Date().toISOString() }, S.data));
+  S.importJson = function (txt) {
+    const d = parse(txt);
+    if (!d) throw new Error('Das ist kein Spielstand von Schwingungs-Quest.');
+    delete d.app; delete d.exported;
+    S.data = Object.assign(fresh(), d); lastBackup = 0; S.save();
+  };
+  /* Spielstand als Datei herunterladen */
+  S.downloadSave = function () {
+    const blob = new Blob([S.exportJson()], { type: 'application/json' });
+    const a = document.createElement('a');
+    const day = new Date().toISOString().slice(0, 10);
+    a.href = URL.createObjectURL(blob); a.download = 'schwingquest-spielstand-' + day + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    S.data.lastExport = Date.now(); S.save();
+  };
+  /* Spielstand aus Datei laden, ruft done(fehler) auf */
+  S.uploadSave = function (done) {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = '.json,application/json';
+    inp.addEventListener('change', () => {
+      const f = inp.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { try { S.importJson(r.result); done(null); } catch (e) { done(e); } };
+      r.readAsText(f);
+    });
+    inp.click();
+  };
 
   /* ---------- XP und Level ---------- */
   S.xpForNext = (level) => 60 + 30 * (level - 1);

@@ -83,6 +83,9 @@ b { color: #fff; }
 .mc-icon { font-size: 2em; }
 .mc-title { font-weight: 700; font-size: 1.1em; margin-top: 0.3em; }
 .mc-sub { color: var(--muted); font-size: 0.9em; }
+.save-box { margin-top: 1.4em; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.8em 1.1em; }
+.save-box.warn { border-color: var(--gold); background: #2e2815; }
+.save-box .row-btns { margin: 0.6em 0 0; }
 .hub-foot { text-align: center; margin-top: 2em; }
 
 /* ---------- Welten ---------- */
