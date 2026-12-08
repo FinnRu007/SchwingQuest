@@ -353,7 +353,7 @@
       html: '<p class="muted">' + w.vorlesung + ': ' + w.title + '</p>' +
         '<p><b>Steuerung:</b> A/D oder Pfeiltasten laufen · Leertaste oder W springen · E benutzen · N Notizbuch · Esc Pause</p>' +
         '<p><b>So lernst du hier:</b> Sammle die leuchtenden <b>📜 Wissensrollen</b>. Jede erklärt dir ein Thema und landet in deinem Notizbuch. Gegner, Tore und Maschinen fragen nur Themen ab, die du schon gefunden hast.</p>' +
-        '<p>Weißt du bei einer Aufgabe nicht weiter, hilft dir der <b>💡 Hilfe</b>-Knopf (kostet 5 LP und die Hälfte der XP). Nach einem Fehler bekommst du eine Erklärung.</p>' +
+        '<p>Weißt du nicht weiter, gibt dir <b>💡 Denkanstoß</b> einen Hinweis, ohne die Lösung zu verraten. Ein zweiter Klick zeigt Ansatz und Formeln. Jede Stufe kostet 5 LP, und die Aufgabe bringt nur halbe XP. Nach der Antwort erfährst du, warum die Lösung stimmt.</p>' +
         '<p><b>Achtung:</b> Fällst du (0 LP), beginnt das Kapitel von vorn. Lagerfeuer heilen und speichern deinen Stand, falls du zwischendurch aufhörst.</p>',
       button: 'Los geht\'s'
     });
@@ -801,7 +801,16 @@
         break;
       }
       case 'anvil': emoji(g, '⚒️', e.x + 20, e.y + 28, 30); if (near(e, 40)) promptE(g, e.x + 20, e.y - 10, 'E: Formel schmieden (Rune)'); break;
-      case 'chest': emoji(g, '🧰', e.x + 17, e.y + 26, 28); if (near(e, 40)) promptE(g, e.x + 17, e.y - 8, 'E: Truhe öffnen'); break;
+      case 'chest': {
+        // Schatztruhe: Holz mit Goldbeschlag, leuchtet leicht
+        g.save(); g.shadowColor = '#f2c14e'; g.shadowBlur = 8 + 4 * Math.sin(G.t * 3);
+        g.fillStyle = '#8a5a2b'; roundRect(g, e.x, e.y + 8, 34, 20, 4); g.fill();
+        g.fillStyle = '#a86e35'; roundRect(g, e.x, e.y, 34, 12, 6); g.fill(); g.restore();
+        g.fillStyle = '#f2c14e'; g.fillRect(e.x, e.y + 10, 34, 3); g.fillRect(e.x + 15, e.y + 8, 5, 9);
+        g.fillStyle = '#5a3a1a'; g.fillRect(e.x + 16.5, e.y + 13, 2, 3);
+        if (near(e, 40)) promptE(g, e.x + 17, e.y - 8, 'E: Truhe öffnen (heilt)');
+        break;
+      }
       case 'camp': {
         emoji(g, '🔥', e.x + 16, e.y + 30 + Math.sin(G.t * 10) * 1.5, 28);
         if (near(e, 40)) promptE(g, e.x + 16, e.y - 10, e.used ? 'Checkpoint' : 'E: Karteikarten (heilt)');

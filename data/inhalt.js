@@ -26,6 +26,17 @@ SQ.inhalt = [
       { id: 'ursachen', name: 'Ursachen von Nichtlinearitäten', summary: 'Geometrie/Kinematik, physikalische Prinzipe, Kennlinien. Geometrie und Kennlinien sind am häufigsten.' },
       { id: 'kennlinien', name: 'Nichtlineare Kennlinien', summary: 'Progressive/degressive Feder, Lagerspiel, Öldämpfer, Coulombsche Reibung.' }
     ],
+    /* Denkanstöße für den Hilfe-Knopf: verraten nicht die Lösung, sondern lenken den Blick */
+    nudges: {
+      ems: 'Welche Kraft hängt von der Auslenkung $x$ ab, welche von der Geschwindigkeit $\dot x$ und welche von der Beschleunigung $\ddot x$?',
+      normalform: 'Was passiert mit jedem Term, wenn du die ganze Gleichung durch $m$ teilst? Welche Größe steht dann vor $x$, welche vor $\dot x$?',
+      loesung: 'Denk an den Ansatz $x = Ce^{\lambda t}$. Was sagt der Realteil von $\lambda$ über das Abklingen, was der Imaginärteil über die Schwingung?',
+      linearitaet: 'Setz probeweise $2q$ oder $q_1 + q_2$ ein. Kommt dasselbe heraus wie $2\,Q(q)$ bzw. $Q(q_1) + Q(q_2)$?',
+      superposition: 'Darf man hier Ursachen einzeln betrachten und die Wirkungen einfach addieren? Das geht nur, wenn das System linear ist.',
+      zustandsraum: 'Schau, ob irgendwo ein Produkt mit dem Zustand selbst steht ($x^2$, $x\dot x$, $\sin x$). Zeitabhängige Faktoren sind kein Problem.',
+      ursachen: 'Kommt die Nichtlinearität aus der Anordnung der Bauteile (Geometrie) oder aus dem Verhalten eines Bauteils (Kennlinie)?',
+      kennlinien: 'Stell dir die Kennlinie als Kurve $F(x)$ bzw. $F(v)$ vor: Ist sie gerade, gekrümmt, hat sie einen Knick oder einen Sprung?'
+    },
     /* Lernkarten: werden im Level als Wissensrolle gefunden, bevor das Thema abgefragt wird */
     lessons: {
       ems: '<p>Das Grundmodell der Vorlesung: eine <b>Masse</b> $m$ hängt an einer <b>Feder</b> (Steifigkeit $c$ in N/m) und einem <b>Dämpfer</b> (Konstante $b$ in Ns/m). Von außen kann eine Kraft $F(t)$ wirken.</p>' +

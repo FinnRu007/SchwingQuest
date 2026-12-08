@@ -398,8 +398,19 @@
     if (fs.length && !lesson) h += '<div class="lesson-f">' + fs.map((f) => '<div><span class="muted small">' + f.name + '</span>' + (f.tex ? '$$' + f.tex + '$$' : '<div>' + f.f + '</div>') + '</div>').join('') + '</div>';
     return h + '</div>';
   };
-  T.helpHtml = function (task) {
-    return (task.hint ? '<div class="hint"><b>💡 Ansatz:</b> ' + task.hint + '</div>' : '') + T.lessonHtml(task.topic);
+  /* Hilfe in zwei Stufen: 1 Denkanstoß (verrät nichts), 2 passende Formeln. Die Lernkarte gibt es erst nach der Antwort. */
+  T.helpHtml = function (task, stage) {
+    const C = SQ.content;
+    const ti = C.topicInfo(task.topic);
+    const w = C.world(ti.world);
+    if (stage === 1) {
+      const nudge = task.nudge || (w && w.nudges && w.nudges[task.topic]) || 'Überlege, welches Thema hier gefragt ist: <b>' + ti.name + '</b>. Was weißt du darüber?';
+      return '<div class="hint"><b>🤔 Denkanstoß:</b> ' + nudge + '</div>';
+    }
+    if (task.hint) return '<div class="hint"><b>🧭 Ansatz:</b> ' + task.hint + '</div>';
+    const fs = w ? w.formulas.filter((f) => f.topic === task.topic).slice(0, 3) : [];
+    if (!fs.length) return '<div class="hint"><b>🧭 Ansatz:</b> ' + (ti.summary || '') + '</div>';
+    return '<div class="hint"><b>🧭 Passende Formeln:</b>' + fs.map((f) => '<div class="muted small">' + f.name + '</div>' + (f.tex ? '$$' + f.tex + '$$' : f.f)).join('') + '</div>';
   };
   /* Rückmeldung nach einer Antwort: kurze Erklärung plus Knopf für mehr */
   T.feedback = function (task, result, extraHtml) {
@@ -407,7 +418,8 @@
     const box = el('div', { class: 'feedback ' + cls },
       el('div', { class: 'fb-title', html: (result.correct ? '✅ Richtig!' : result.score > 0 ? '🟡 Teilweise richtig' : '❌ Leider falsch') + (extraHtml ? ' <span class="fb-extra">' + extraHtml + '</span>' : '') }),
       !result.correct && task.type === 'number' && result.expected !== undefined ? el('div', { class: 'fb-line', html: 'Deine Antwort: ' + result.given + ' · Richtig: <b>' + result.expected + '</b>' }) : null,
-      task.explain ? el('div', { class: 'fb-explain', html: '<b>Kurz erklärt:</b> ' + task.explain }) : null);
+      task.explain ? el('div', { class: 'fb-explain', html: '<b>Warum?</b> ' + task.explain }) : null,
+      task.whyWrong && task.whyWrong.length ? el('div', { class: 'fb-explain small', html: '<b>Und die anderen?</b><ul>' + task.whyWrong.map((x) => '<li>' + x + '</li>').join('') + '</ul>' }) : null);
     const more = el('div', { class: 'fb-more hidden', html: (task.detail ? '<div class="detail">' + task.detail + '</div>' : '') + T.lessonHtml(task.topic) });
     const btn = el('button', { class: 'btn small', text: '🔍 Genauer erklären' });
     btn.addEventListener('click', () => { more.classList.toggle('hidden'); btn.textContent = more.classList.contains('hidden') ? '🔍 Genauer erklären' : 'Weniger anzeigen'; });
@@ -428,13 +440,16 @@
     fn(root, task, inner);
     if (ctx.onHelp && task.type !== 'card') {
       const panel = el('div', { class: 'help-panel hidden' });
-      help = el('button', { class: 'btn small help-btn', html: '💡 Hilfe <span class="muted small">(' + ctx.helpCost + ')</span>' });
+      let stage = 0;
+      help = el('button', { class: 'btn small help-btn', html: '💡 Denkanstoß <span class="muted small">(' + ctx.helpCost + ')</span>' });
       help.addEventListener('click', () => {
         if (answered) return;
-        if (!task.helped) { task.helped = true; ctx.onHelp(); }
-        panel.innerHTML = T.helpHtml(task);
+        stage++;
+        task.helped = true; ctx.onHelp(stage);
+        panel.insertAdjacentHTML('beforeend', T.helpHtml(task, stage));
         panel.classList.remove('hidden');
-        help.remove(); help = null;
+        if (stage >= 2) { help.remove(); help = null; }
+        else help.innerHTML = '🧭 Ansatz und Formeln zeigen <span class="muted small">(' + ctx.helpCost + ')</span>';
       });
       root.insertBefore(el('div', { class: 'help-row' }, help), root.firstChild.nextSibling);
       root.insertBefore(panel, root.children[2] || null);

@@ -286,7 +286,7 @@
       const t = T.makeMc(R, { topic: 'linearitaet', prompt: askLinear ? 'Welcher Operator ist <b>linear</b>?' : 'Welcher Operator ist <b>nicht linear</b>?', correct: right.f, wrong: wrong.map((x) => x.f) });
       t.hint = 'Prüfe: Kann man einen Faktor herausziehen, $Q(\\alpha q) = \\alpha Q(q)$, und eine Summe aufteilen, $Q(q_1 + q_2) = Q(q_1) + Q(q_2)$?';
       t.explain = right.f + ': ' + right.why;
-      t.detail = '<ul>' + wrong.map((x) => '<li>' + x.f + ': ' + x.why + '</li>').join('') + '</ul>';
+      t.whyWrong = wrong.map((x) => x.f + ': ' + x.why);
       return t;
     }
   });
@@ -376,12 +376,22 @@
     id: 'w1_mc_superpos', topic: 'superposition', type: 'mc',
     gen(R) {
       const q = R.pick([
-        { p: 'Ein linearer Schwinger wird gleichzeitig von $F_1(t)$ und $F_2(t)$ angeregt. Wie bekommst du die Antwort?', c: 'Antworten auf $F_1$ und $F_2$ einzeln berechnen und addieren', w: ['Nur die größere Kraft betrachten', 'Die Antworten multiplizieren', 'Geht nur numerisch'] },
-        { p: 'Für die Anfangsbedingungen $x(0) = x_0$, $\\dot x(0) = v_0$ eines linearen Schwingers gilt:', c: 'Man darf die Konstanten für $(x_0, 0)$ und $(0, v_0)$ getrennt bestimmen und addieren', w: ['Man muss immer beide gleichzeitig lösen', 'Nur $x_0$ beeinflusst die Lösung', 'Die Konstanten werden multipliziert'] },
-        { p: 'Ein nichtlinearer Schwinger $m\\ddot x + c\\,x^3 = F_1 + F_2$. Darf man die Antworten auf $F_1$ und $F_2$ addieren?', c: 'Nein, Superposition gilt nur für lineare Systeme', w: ['Ja, immer', 'Ja, wenn $F_1 = F_2$', 'Ja, wenn $c$ klein ist'] },
-        { p: 'Warum lässt sich beim Ansatz $Ce^{\\lambda t}$ der Faktor $Ce^{\\lambda t}$ ausklammern?', c: 'Weil jeder Term der DGL linear in $x$ ist', w: ['Weil $e^{\\lambda t}$ nie null ist, egal welche DGL', 'Weil $C$ immer 1 ist', 'Weil die DGL autonom ist'] }
+        { p: 'Ein linearer Schwinger wird gleichzeitig von $F_1(t)$ und $F_2(t)$ angeregt. Wie bekommst du die Antwort?', c: 'Antworten auf $F_1$ und $F_2$ einzeln berechnen und addieren',
+          why: 'Das System ist linear, also gilt Superposition: Die Antwort auf eine Summe von Ursachen ist die Summe der einzelnen Antworten.',
+          w: [['Nur die größere Kraft betrachten', 'Auch die kleinere Kraft erzeugt eine Antwort, die man nicht weglassen darf.'], ['Die Antworten multiplizieren', 'Bei linearen Systemen überlagern sich Wirkungen additiv, nicht multiplikativ.'], ['Geht nur numerisch', 'Gerade lineare Systeme lassen sich analytisch zerlegen und lösen.']] },
+        { p: 'Für die Anfangsbedingungen $x(0) = x_0$, $\dot x(0) = v_0$ eines linearen Schwingers gilt:', c: 'Man darf die Konstanten für $(x_0, 0)$ und $(0, v_0)$ getrennt bestimmen und addieren',
+          why: 'Die Integrationskonstanten hängen linear von den Anfangsbedingungen ab: $A(a_1 + a_2) = A(a_1) + A(a_2)$.',
+          w: [['Man muss immer beide gleichzeitig lösen', 'Man kann, muss aber nicht: getrennt rechnen und addieren liefert dasselbe.'], ['Nur $x_0$ beeinflusst die Lösung', 'Auch die Anfangsgeschwindigkeit $v_0$ bestimmt die Lösung mit.'], ['Die Konstanten werden multipliziert', 'Die Anteile werden addiert, nicht multipliziert.']] },
+        { p: 'Ein nichtlinearer Schwinger $m\ddot x + c\,x^3 = F_1 + F_2$. Darf man die Antworten auf $F_1$ und $F_2$ addieren?', c: 'Nein, Superposition gilt nur für lineare Systeme',
+          why: 'Wegen $x^3$ ist $(x_1 + x_2)^3 \neq x_1^3 + x_2^3$. Die Summe der Einzelantworten erfüllt die Gleichung nicht.',
+          w: [['Ja, immer', 'Superposition setzt Linearität voraus, die fehlt hier.'], ['Ja, wenn $F_1 = F_2$', 'Auch gleiche Kräfte ändern nichts am kubischen Term.'], ['Ja, wenn $c$ klein ist', 'Ein kleines $c$ macht den Fehler kleiner, aber die Regel gilt trotzdem nicht exakt.']] },
+        { p: 'Warum lässt sich beim Ansatz $Ce^{\lambda t}$ der Faktor $Ce^{\lambda t}$ ausklammern?', c: 'Weil jeder Term der DGL linear in $x$ ist',
+          why: 'Jeder Term enthält $x$ genau einmal (abgeleitet oder nicht). Darum steckt in jedem Term derselbe Faktor $Ce^{\lambda t}$.',
+          w: [['Weil $e^{\lambda t}$ nie null ist, egal welche DGL', 'Bei $x^2$ entstünde $C^2e^{2\lambda t}$, dann klappt das Ausklammern nicht.'], ['Weil $C$ immer 1 ist', '$C$ ist beliebig und wird erst über die Anfangsbedingungen bestimmt.'], ['Weil die DGL autonom ist', 'Autonom heißt nur: keine explizite Zeit. Das reicht nicht.']] }
       ]);
-      return T.makeMc(R, { topic: 'superposition', prompt: q.p, correct: q.c, wrong: q.w, explain: 'Superposition (zerlegen, einzeln lösen, addieren) ist die zentrale Vereinfachung, die Linearität erlaubt. Richtig: <b>' + q.c + '</b>' });
+      const t = T.makeMc(R, { topic: 'superposition', prompt: q.p, correct: q.c, wrong: q.w.map((x) => x[0]), explain: q.why });
+      t.whyWrong = q.w.map((x) => x[0] + ': ' + x[1]);
+      return t;
     }
   });
 
@@ -400,21 +410,21 @@
 
   /* =================== Einstieg: leichte Fragen =================== */
   const BASICS = [
-    { topic: 'ems', q: 'Was beschreibt $\\dot x$ beim Einmassenschwinger?', c: 'Die Geschwindigkeit der Masse', w: ['Die Beschleunigung', 'Die Auslenkung', 'Die Federkraft'] },
-    { topic: 'ems', q: 'Was beschreibt $\\ddot x$?', c: 'Die Beschleunigung', w: ['Die Geschwindigkeit', 'Die Auslenkung', 'Die Dämpfung'] },
-    { topic: 'ems', q: 'Wofür steht $c$ im Einmassenschwinger?', c: 'Federsteifigkeit', w: ['Dämpferkonstante', 'Masse', 'Lichtgeschwindigkeit'] },
-    { topic: 'ems', q: 'Wofür steht $b$ im Einmassenschwinger?', c: 'Dämpferkonstante', w: ['Federsteifigkeit', 'Breite der Masse', 'Bandgeschwindigkeit'] },
-    { topic: 'normalform', q: 'Welche Einheit hat die Eigenkreisfrequenz $\\omega$?', c: 'rad/s', w: ['Hz·m', 'N/m', 's'] },
-    { topic: 'normalform', q: 'Wie hängen Frequenz $f$ und Periodendauer $T$ zusammen?', c: '$f = 1/T$', w: ['$f = T$', '$f = 2\\pi T$', '$f = T^2$'] },
-    { topic: 'normalform', q: 'Welcher Wert des Dämpfungsmaßes bedeutet "ungedämpft"?', c: '$D = 0$', w: ['$D = 1$', '$D = 2$', '$D = -1$'] },
-    { topic: 'normalform', q: 'Was ist $\\omega = \\sqrt{c/m}$?', c: 'Die Eigenkreisfrequenz', w: ['Das Dämpfungsmaß', 'Die Periodendauer', 'Die Amplitude'] },
-    { topic: 'linearitaet', q: 'Wie sieht die Kennlinie $F(x)$ einer linearen Feder aus?', c: 'Eine Gerade durch den Ursprung', w: ['Eine Parabel', 'Eine Sinuskurve', 'Eine Stufe'] },
-    { topic: 'superposition', q: 'Was erlaubt das Superpositionsprinzip bei linearen Systemen?', c: 'Lösungen einzelner Anregungen zu addieren', w: ['Die Masse zu verdoppeln', 'Die Dämpfung wegzulassen', 'Nichtlineare Terme zu addieren'] },
-    { topic: 'kennlinien', q: 'Welche Feder wird mit größerer Auslenkung steifer?', c: 'Progressive Feder', w: ['Degressive Feder', 'Lineare Feder', 'Feder mit Lagerspiel'] },
-    { topic: 'kennlinien', q: 'Welche Kraft überträgt ein Lager innerhalb seines Spiels ($|x| \\le a$)?', c: 'Keine, $F = 0$', w: ['$F = c\\,x$', '$F = c\\,a$', 'Die Haftkraft'] },
-    { topic: 'ursachen', q: 'Was kann ein System nichtlinear machen?', c: 'Eine gekrümmte Kennlinie oder die Geometrie', w: ['Eine große Masse', 'Eine äußere Kraft $F(t)$', 'Ein konstantes Gewicht $m g$'] },
-    { topic: 'loesung', q: 'Aus welchen zwei Teilen setzt sich die Lösung $x(t)$ einer linearen DGL zusammen?', c: 'Homogene und partikuläre Lösung', w: ['Sinus und Kosinus', 'Masse und Feder', 'Real- und Imaginärteil'] },
-    { topic: 'zustandsraum', q: 'Wann ist $\\dot{\\mathbf x} = \\mathbf C\\,\\mathbf x + \\mathbf p$ linear?', c: 'Wenn $\\mathbf C$ nicht vom Zustand $\\mathbf x$ abhängt', w: ['Wenn $\\mathbf C$ nicht von $t$ abhängt', 'Wenn $\\mathbf p = 0$ ist', 'Immer'] }
+    { topic: 'ems', q: 'Was beschreibt $\\dot x$ beim Einmassenschwinger?', why: 'Ein Punkt über der Größe bedeutet Ableitung nach der Zeit. Die zeitliche Änderung des Orts ist die Geschwindigkeit.', c: 'Die Geschwindigkeit der Masse', w: ['Die Beschleunigung', 'Die Auslenkung', 'Die Federkraft'] },
+    { topic: 'ems', q: 'Was beschreibt $\\ddot x$?', why: 'Zwei Punkte heißen zweite Zeitableitung: die Änderung der Geschwindigkeit, also die Beschleunigung.', c: 'Die Beschleunigung', w: ['Die Geschwindigkeit', 'Die Auslenkung', 'Die Dämpfung'] },
+    { topic: 'ems', q: 'Wofür steht $c$ im Einmassenschwinger?', why: 'Die Federkraft ist $F_F = c\,x$. $c$ sagt, wie viel Kraft pro Meter Auslenkung nötig ist (N/m).', c: 'Federsteifigkeit', w: ['Dämpferkonstante', 'Masse', 'Lichtgeschwindigkeit'] },
+    { topic: 'ems', q: 'Wofür steht $b$ im Einmassenschwinger?', why: 'Die Dämpferkraft ist $F_D = b\,\dot x$. $b$ sagt, wie stark der Dämpfer pro m/s bremst (Ns/m).', c: 'Dämpferkonstante', w: ['Federsteifigkeit', 'Breite der Masse', 'Bandgeschwindigkeit'] },
+    { topic: 'normalform', q: 'Welche Einheit hat die Eigenkreisfrequenz $\\omega$?', why: '$\\omega$ ist ein Winkel pro Zeit: $2\\pi$ rad pro Periode, also rad/s.', c: 'rad/s', w: ['Hz·m', 'N/m', 's'] },
+    { topic: 'normalform', q: 'Wie hängen Frequenz $f$ und Periodendauer $T$ zusammen?', why: 'Die Frequenz zählt Schwingungen pro Sekunde, die Periodendauer ist die Zeit für eine. Also Kehrwerte.', c: '$f = 1/T$', w: ['$f = T$', '$f = 2\\pi T$', '$f = T^2$'] },
+    { topic: 'normalform', q: 'Welcher Wert des Dämpfungsmaßes bedeutet "ungedämpft"?', why: '$D$ ist proportional zur Dämpferkonstante $b$. Ohne Dämpfer ist $b = 0$, also $D = 0$.', c: '$D = 0$', w: ['$D = 1$', '$D = 2$', '$D = -1$'] },
+    { topic: 'normalform', q: 'Was ist $\\omega = \\sqrt{c/m}$?', why: 'Aus der Normalform: der Faktor vor $x$ ist $\\omega^2 = c/m$.', c: 'Die Eigenkreisfrequenz', w: ['Das Dämpfungsmaß', 'Die Periodendauer', 'Die Amplitude'] },
+    { topic: 'linearitaet', q: 'Wie sieht die Kennlinie $F(x)$ einer linearen Feder aus?', why: '$F = c\,x$ ist proportional zu $x$: eine Gerade durch den Ursprung mit Steigung $c$.', c: 'Eine Gerade durch den Ursprung', w: ['Eine Parabel', 'Eine Sinuskurve', 'Eine Stufe'] },
+    { topic: 'superposition', q: 'Was erlaubt das Superpositionsprinzip bei linearen Systemen?', why: 'Bei linearen Systemen ist die Antwort auf eine Summe von Ursachen die Summe der einzelnen Antworten.', c: 'Lösungen einzelner Anregungen zu addieren', w: ['Die Masse zu verdoppeln', 'Die Dämpfung wegzulassen', 'Nichtlineare Terme zu addieren'] },
+    { topic: 'kennlinien', q: 'Welche Feder wird mit größerer Auslenkung steifer?', why: 'Progressiv heißt: die Kennlinie wird steiler, z.B. $F = kx(1 + ax^2)$.', c: 'Progressive Feder', w: ['Degressive Feder', 'Lineare Feder', 'Feder mit Lagerspiel'] },
+    { topic: 'kennlinien', q: 'Welche Kraft überträgt ein Lager innerhalb seines Spiels ($|x| \\le a$)?', why: 'Im Spiel berühren sich die Flächen nicht, deshalb wird keine Kraft übertragen.', c: 'Keine, $F = 0$', w: ['$F = c\\,x$', '$F = c\\,a$', 'Die Haftkraft'] },
+    { topic: 'ursachen', q: 'Was kann ein System nichtlinear machen?', why: 'Masse, äußere Kraft und Gewicht ändern nichts an der Linearität. Gekrümmte Kennlinien und Geometrie schon.', c: 'Eine gekrümmte Kennlinie oder die Geometrie', w: ['Eine große Masse', 'Eine äußere Kraft $F(t)$', 'Ein konstantes Gewicht $m g$'] },
+    { topic: 'loesung', q: 'Aus welchen zwei Teilen setzt sich die Lösung $x(t)$ einer linearen DGL zusammen?', why: 'Homogene Lösung (freie Schwingung) plus partikuläre Lösung (Antwort auf die rechte Seite).', c: 'Homogene und partikuläre Lösung', w: ['Sinus und Kosinus', 'Masse und Feder', 'Real- und Imaginärteil'] },
+    { topic: 'zustandsraum', q: 'Wann ist $\\dot{\\mathbf x} = \\mathbf C\\,\\mathbf x + \\mathbf p$ linear?', why: 'Linear heißt: die Matrix hängt nicht vom Zustand ab. Zeitabhängigkeit ist erlaubt.', c: 'Wenn $\\mathbf C$ nicht vom Zustand $\\mathbf x$ abhängt', w: ['Wenn $\\mathbf C$ nicht von $t$ abhängt', 'Wenn $\\mathbf p = 0$ ist', 'Immer'] }
   ];
   add({
     id: 'w1_mc_basics', topic: '*', type: 'mc', easy: true, weight: 0.8,
@@ -424,7 +434,7 @@
       const fresh = pool.filter((x) => !C.recentItems.includes(x)); if (fresh.length) pool = fresh;
       const b = R.weighted(pool, (x) => 0.3 + SQ.state.weakness(x.topic));
       C.remember(b);
-      return T.makeMc(R, { topic: b.topic, prompt: b.q, correct: b.c, wrong: b.w, explain: 'Richtig ist: <b>' + b.c + '</b>' });
+      return T.makeMc(R, { topic: b.topic, prompt: b.q, correct: b.c, wrong: b.w, explain: '<b>' + b.c + '</b>. ' + (b.why || '') });
     }
   });
   add({
