@@ -684,7 +684,7 @@
     const boss = G.lvl.ents.find((e) => e.type === 'boss');
     if (!boss) return;
     G.boss = boss;
-    boss.maxHp = 110; boss.hp = G.save.bossHp || boss.maxHp; boss.fire = 2; boss.cx = (a.x0 + 15) * TILE;
+    boss.maxHp = Math.round((120 + 40 * G.save.world) * Math.max(1, G.st.baseDmg / 10)); boss.hp = G.save.bossHp || boss.maxHp; boss.fire = 2; boss.cx = (a.x0 + 15) * TILE;
     for (let y = 0; y < ROWS - a.h; y++) G.lvl.grid[a.x0 - 1][y] = E_WALL;
     if (resume) { G.p.x = (a.x0 + 2) * TILE; G.p.y = (ROWS - a.h) * TILE - 40; }
     G.save.bossActive = true; S.save();
