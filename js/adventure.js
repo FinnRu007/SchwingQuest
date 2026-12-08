@@ -12,8 +12,8 @@
   const E_EMPTY = 0, E_GROUND = 1, E_PLAT = 2, E_GATE = 3, E_BRIDGE_OFF = 4, E_BRIDGE = 5, E_QB = 6, E_QB_USED = 7, E_SPIKE = 8, E_WALL = 9;
   const SOLID = new Set([E_GROUND, E_PLAT, E_GATE, E_BRIDGE, E_QB, E_QB_USED, E_WALL]);
 
-  const TYPE_MULT = { mc: 1, tf: 1.25, graph: 1.2, number: 1.6, formula: 1.5, sim: 1.8, card: 0 };
-  const TYPE_XP = { mc: 8, tf: 10, graph: 9, number: 14, formula: 12, sim: 16, card: 5 };
+  const TYPE_MULT = { mc: 1, tf: 1.25, ms: 1.25, graph: 1.2, number: 1.6, formula: 1.5, sim: 1.8, card: 0 };
+  const TYPE_XP = { mc: 8, tf: 10, ms: 10, graph: 9, number: 14, formula: 12, sim: 16, card: 5 };
 
   const THEMES = {
     1: { sky: ['#2a3d6b', '#6c8fc7'], hill: '#2f5a3a', hill2: '#24452d', grass: '#6dbb4a', dirt: '#6b4a2b', plat: '#9b7a4c' },
@@ -47,18 +47,19 @@
     };
     let h = 3;
 
-    /* --- Einstieg mit Schildern und leichten Fragen --- */
+    /* --- Einstieg: Wissensrollen und leichte Fragen --- */
     const topics = w.topics;
-    let x = flat(16, h);
-    ents.push({ id: id('sign'), type: 'sign', x: (x + 4) * TILE, y: topY(h) - 40, w: 32, h: 40, text: 'Willkommen in ' + w.world + ' (' + w.vorlesung + ': ' + w.title + ')! Laufen: A/D oder Pfeiltasten. Springen: Leertaste oder W. Benutzen: E. Gegner, Tore und Maschinen stellen dir Aufgaben. Richtige Antworten machen dich stärker.' });
-    ents.push({ id: id('sign'), type: 'sign', x: (x + 11) * TILE, y: topY(h) - 40, w: 32, h: 40, text: '📖 ' + topics[0].name + ': ' + topics[0].summary });
+    let ti = 0;
+    const scroll = (sx, sh) => { if (ti < topics.length) ents.push({ id: id('scroll'), type: 'scroll', topic: topics[ti++].id, x: sx * TILE + 2, y: topY(sh) - 110, w: 28, h: 110 }); };
+    let x = flat(14, h);
+    scroll(x + 7, h);
     x = flat(12, h);
-    enemy(x + 7, h, 3, true);
-    ents.push({ id: id('sign'), type: 'sign', x: (x + 1) * TILE, y: topY(h) - 40, w: 32, h: 40, text: 'Gegner erwischen dich mit einer Frage. Springst du ihnen auf den Kopf, ist ein Fehler kostenlos. 📖 ' + topics[1 % topics.length].name + ': ' + topics[1 % topics.length].summary });
+    scroll(x + 2, h);
+    enemy(x + 8, h, 2, true);
     x = flat(10, h);
-    grid[x + 5][ROWS - h - 4] = E_QB;
-    ents.push({ id: id('qb'), type: 'qblock', tx: x + 5, ty: ROWS - h - 4, x: (x + 5) * TILE, y: (ROWS - h - 4) * TILE, w: TILE, h: TILE, easy: true });
-    ents.push({ id: id('sign'), type: 'sign', x: (x + 1) * TILE, y: topY(h) - 40, w: 32, h: 40, text: 'Stoß von unten gegen den ?-Block für eine Bonusfrage. 📖 ' + topics[2 % topics.length].name + ': ' + topics[2 % topics.length].summary });
+    grid[x + 6][ROWS - h - 4] = E_QB;
+    ents.push({ id: id('qb'), type: 'qblock', tx: x + 6, ty: ROWS - h - 4, x: (x + 6) * TILE, y: (ROWS - h - 4) * TILE, w: TILE, h: TILE, easy: true });
+    scroll(x + 2, h);
     x = flat(10, h);
     addGate(x + 6, h, true);
     x = flat(6, h);
@@ -118,7 +119,12 @@
     };
     const order = R.shuffle(['enemies', 'enemies', 'enemies', 'gaps', 'gaps', 'gate', 'gate', 'machine', 'forge', 'chest', 'stairs', 'spikes']);
     // Simulations-Hebel nicht zweimal, Rechen-Tore verteilt
-    order.forEach((s, i) => { SEG[s](); if (i % 4 === 3) SEG.camp(); });
+    order.forEach((sg, i) => {
+      const start = grid.length;
+      SEG[sg]();
+      if (ground[start + 1] > 0) scroll(start + 1, ground[start + 1]);
+      if (i % 4 === 3) SEG.camp();
+    });
     SEG.camp();
 
     /* --- Boss-Arena --- */
@@ -143,7 +149,7 @@
   A.start = function (worldId, fresh) {
     const st = K.stats();
     if (fresh || !S.data.adv || S.data.adv.world !== worldId) {
-      S.data.adv = { world: worldId, seed: Math.floor(Math.random() * 1e9), cp: null, hp: st.maxHp, coins: 0, coinTotal: 0, runes: 0, jokers: st.fifty, solved: {}, correct: 0, answered: 0, xp: 0, started: Date.now() };
+      S.data.adv = { world: worldId, seed: Math.floor(Math.random() * 1e9), cp: null, hp: st.maxHp, coins: 0, coinTotal: 0, runes: 0, jokers: st.fifty, solved: {}, learned: [], correct: 0, answered: 0, xp: 0, helps: 0, started: Date.now() };
       S.world(worldId).runs++;
       S.data.stats.runs++;
       S.save();
@@ -171,8 +177,10 @@
     };
     G.maxHp = st.maxHp;
     if (save.hp > G.maxHp) save.hp = G.maxHp;
+    if (!save.learned) save.learned = [];
     buildScreen();
     if (save.bossActive) enterArena(true);
+    if (!save.welcomed) welcome();
   }
 
   /* ==================================================================== */
@@ -186,6 +194,7 @@
     const overlay = el('div', { class: 'adv-overlay hidden' });
     const bar = el('div', { class: 'adv-bar' },
       el('button', { class: 'btn small ghost', text: '⏸ Pause (Esc)', onclick: () => pause(true) }),
+      el('button', { class: 'btn small ghost', text: '📓 Notizbuch (N)', onclick: () => notebook() }),
       el('span', { class: 'muted small', text: 'A/D laufen · Leertaste springen · E benutzen' }));
     wrap.appendChild(canvas); wrap.appendChild(overlay);
     root.appendChild(bar); root.appendChild(wrap);
@@ -218,12 +227,21 @@
     if (!G || !G.running) return;
     if (G.overlay) return; // Eingaben gehören dem Aufgabenfenster
     if (e.key === 'Escape' && down) { pause(!G.paused); return; }
+    if ((e.key === 'n' || e.key === 'N') && down) { notebook(); return; }
     const k = KEYMAP[e.key.toLowerCase()];
     if (!k) return;
     e.preventDefault();
     if (down && !G.keys[k]) G.pressed[k] = true;
     G.keys[k] = down;
   }
+  /* Notausgang: tritt in einer Aufgabe ein Fehler auf, bleibt man nie im Fenster stecken */
+  window.addEventListener('error', () => {
+    if (!G || !G.overlay || !G.overlayEl) return;
+    if (G.overlayEl.querySelector('.adv-sticky')) return;
+    const box = G.overlayEl.querySelector('.adv-task') || G.overlayEl;
+    const b = el('button', { class: 'btn primary big', text: 'Weiter spielen ➜', onclick: () => closeOverlay() });
+    box.appendChild(el('div', { class: 'adv-sticky' }, el('span', { class: 'small muted', text: 'Hier ist etwas schiefgelaufen. Die Aufgabe wird übersprungen.' }), b));
+  });
   document.addEventListener('keydown', (e) => onKey(e, true));
   document.addEventListener('keyup', (e) => onKey(e, false));
 
@@ -312,14 +330,62 @@
   }
   function faint() {
     if (!G || G.overlay || G.save.hp > 0) return;
-    const lost = Math.floor(G.save.coins / 2);
-    G.save.coins -= lost;
+    const save = G.save;
+    SQ.sfx.lose();
+    S.data.adv = null; S.save();
     openOverlay({
-      title: '💫 Du bist erschöpft',
-      html: 'Kein Problem: Dein Wissen bleibt dir. Du wachst am letzten Lagerfeuer wieder auf und verlierst ' + lost + ' Münzen.',
-      button: 'Weiter',
-      onClose: () => { G.save.hp = G.maxHp; const cp = G.save.cp || G.lvl.start; G.p.x = cp.x; G.p.y = cp.y; G.p.vx = G.p.vy = 0; G.p.inv = 1.5; if (G.bossMode) exitArena(); S.save(); }
+      title: '💀 Du bist gefallen',
+      html: '<p>Das Kapitel beginnt <b>von vorn</b>, mit einer neuen Karte. Münzen, Runen und dein Notizbuch aus diesem Lauf sind weg.</p>' +
+        '<p>Was bleibt: deine Erfahrung (Level ' + S.data.level + '), deine Skillpunkte und alles, was du über die Themen gelernt hast.</p>' +
+        '<p class="muted small">In diesem Lauf: ' + save.correct + ' von ' + save.answered + ' Antworten richtig, +' + save.xp + ' XP.</p>',
+      button: 'Kapitel neu starten',
+      onClose: () => { G.running = false; A.start(save.world, true); },
+      extra: [el('button', { class: 'btn', text: 'Skilltree', onclick: () => { G.running = false; SQ.ui.show('skills'); } }), el('button', { class: 'btn', text: 'Hauptmenü', onclick: () => { G.running = false; SQ.ui.show('hub'); } })]
     });
+  }
+
+  /* Begrüßung beim Levelstart */
+  function welcome() {
+    const w = G.world;
+    G.save.welcomed = true; S.save();
+    openOverlay({
+      title: w.icon + ' ' + w.world,
+      html: '<p class="muted">' + w.vorlesung + ': ' + w.title + '</p>' +
+        '<p><b>Steuerung:</b> A/D oder Pfeiltasten laufen · Leertaste oder W springen · E benutzen · N Notizbuch · Esc Pause</p>' +
+        '<p><b>So lernst du hier:</b> Sammle die leuchtenden <b>📜 Wissensrollen</b>. Jede erklärt dir ein Thema und landet in deinem Notizbuch. Gegner, Tore und Maschinen fragen nur Themen ab, die du schon gefunden hast.</p>' +
+        '<p>Weißt du bei einer Aufgabe nicht weiter, hilft dir der <b>💡 Hilfe</b>-Knopf (kostet 5 LP und die Hälfte der XP). Nach einem Fehler bekommst du eine Erklärung.</p>' +
+        '<p><b>Achtung:</b> Fällst du (0 LP), beginnt das Kapitel von vorn. Lagerfeuer heilen und speichern deinen Stand, falls du zwischendurch aufhörst.</p>',
+      button: 'Los geht\'s'
+    });
+  }
+
+  /* Wissensrolle: Lernkarte zeigen und ins Notizbuch übernehmen */
+  function learnScroll(e) {
+    const ti = C.topicInfo(e.topic);
+    openOverlay({
+      title: '📜 Neues Wissen: ' + ti.name,
+      html: SQ.tasks.lessonHtml(e.topic) + '<p class="muted small">Steht ab jetzt in deinem Notizbuch (Taste N). Gegner können dich nun zu diesem Thema fragen.</p>',
+      button: 'Verstanden',
+      onClose: () => { if (!G.save.learned.includes(e.topic)) G.save.learned.push(e.topic); solve(e); }
+    });
+    SQ.sfx.coin && SQ.sfx.coin();
+  }
+
+  /* Notizbuch: alle in diesem Lauf gefundenen Lernkarten */
+  function notebook() {
+    if (!G || G.overlay) return;
+    const L = G.save.learned;
+    const box = el('div', { class: 'adv-task notebook' },
+      el('div', { class: 'adv-task-title', text: '📓 Notizbuch' }),
+      el('div', { class: 'muted small', text: L.length ? L.length + ' von ' + G.world.topics.length + ' Themen gefunden. Klick auf ein Thema zum Aufklappen.' : 'Noch leer. Sammle 📜 Wissensrollen im Level.' }));
+    L.forEach((tid, i) => {
+      const body = el('div', { class: 'nb-body' + (i === L.length - 1 ? '' : ' hidden'), html: SQ.tasks.lessonHtml(tid) });
+      const head = el('button', { class: 'nb-head', text: '📖 ' + C.topicInfo(tid).name });
+      head.addEventListener('click', () => body.classList.toggle('hidden'));
+      box.appendChild(el('div', { class: 'nb-item' }, head, body));
+    });
+    box.appendChild(el('div', { class: 'row-btns' }, el('button', { class: 'btn primary', text: 'Zurück ins Spiel', onclick: () => closeOverlay() })));
+    showOverlayNode(box);
   }
 
   /* ==================================================================== */
@@ -353,10 +419,11 @@
       case 'anvil': if (G.pressed.use && near(e, 24)) anvilTask(e); break;
       case 'chest': if (G.pressed.use && near(e, 24)) chestTask(e); break;
       case 'camp':
-        if (near(e, 10) && !e.lit) { e.lit = true; G.save.cp = { x: e.x, y: e.y - 6 }; G.save.hp = Math.max(G.save.hp, Math.round(G.maxHp * 0.5)); S.save(); say('🔥 Lagerfeuer: Fortschritt gespeichert. E für Karteikarten (heilt).', 3); }
+        if (near(e, 10) && !e.lit) { e.lit = true; G.save.cp = { x: e.x, y: e.y - 6 }; G.save.hp = Math.max(G.save.hp, Math.round(G.maxHp * 0.5)); S.save(); say('🔥 Lagerfeuer: Stand gespeichert. E zum Wiederholen (heilt).', 3); }
         if (G.pressed.use && near(e, 24)) campTask(e);
         break;
       case 'sign': break;
+      case 'scroll': if (overlap(p, e)) learnScroll(e); break;
       case 'arena': if (!G.bossMode && p.x > e.x + 20) enterArena(false); break;
       case 'crystal': if (e.cd > 0) e.cd -= dt; if (G.bossMode && e.cd <= 0 && overlap(p, e) && !G.overlay) crystalTask(e); break;
       default: break;
@@ -415,7 +482,7 @@
     if (e.used) { say('Hier hast du schon gerastet.', 2); return; }
     let n = 0, known = 0;
     const next = () => task({
-      title: '🔥 Lagerfeuer · Karte ' + (n + 1) + ' / 3', sub: 'Wiederhole Karteikarten zu deinen schwächsten Themen. Jede Karte heilt.', types: ['card'], noPenalty: true, noFeedback: true,
+      title: '🔥 Lagerfeuer · ' + (n + 1) + ' / 3', sub: 'Wiederhole deine schwächsten Themen. Jede Runde heilt dich um 12 LP, auch wenn du etwas nicht weißt.', types: n === 1 ? ['ms'] : ['card'], noPenalty: true, noFeedback: n !== 1,
       onResult: (ok) => { n++; if (ok) known++; G.save.hp = Math.min(G.maxHp, G.save.hp + 12); if (n < 3) setTimeout(next, 30); else { e.used = true; say('🔥 Ausgeruht: ' + known + ' von 3 gewusst.', 2.5); } }
     });
     next();
@@ -506,7 +573,11 @@
   /* ---------- Aufgabenfenster ---------- */
   function task(o) {
     const save = G.save;
-    const picked = C.pick({ world: save.world, types: o.types, recent: save.recent || (save.recent = []), easy: o.easy });
+    const learned = save.learned && save.learned.length ? save.learned : null;
+    let types = o.types;
+    const fits = (ty) => C.templates.some((tp) => tp.world === save.world && ty.includes(tp.type) && (!o.easy || tp.easy) && (!learned || tp.topic === '*' || learned.includes(tp.topic)));
+    if (learned && !fits(types)) types = ['mc', 'tf', 'ms', 'number', 'graph'];
+    const picked = C.pick({ world: save.world, types, recent: save.recent || (save.recent = []), easy: o.easy, topics: learned });
     save.recent.push(picked.tpl.id); if (save.recent.length > 12) save.recent.shift();
     const t = picked.task;
     G.keys = {};
@@ -521,11 +592,15 @@
     showOverlayNode(box);
     SQ.tasks.render(body, t, {
       fifty: () => save.jokers, useFifty: () => { if (save.jokers <= 0) return false; save.jokers--; S.save(); return true; },
+      helpCost: o.noPenalty ? 'halbe XP' : '−5 LP, halbe XP',
+      onHelp: () => { save.helps = (save.helps || 0) + 1; if (!o.noPenalty) hurt(5, 'answer'); S.save(); },
       onAttemptFail: () => { if (!o.noPenalty) hurt(4, 'answer'); },
-      onAnswer: (result) => {
+      onAnswer: (result) => { try { handle(result); } catch (err) { console.error(err); const b = el('button', { class: 'btn primary big', text: 'Weiter spielen ➜', onclick: () => { closeOverlay(); o.onResult(!!result.correct, { type: t.type }); } }); box.appendChild(el('div', { class: 'adv-sticky' }, b)); } }
+    });
+    function handle(result) {
         if (result.parts) result.parts.forEach((q) => S.record(q.topic, null, q.correct)); else S.record(t.topic, t.tplId, result.correct);
         save.answered++; if (result.correct) save.correct++;
-        const xp = S.gainXp(Math.round((result.correct ? TYPE_XP[t.type] : 2) * (picked.echo ? 1.5 : 1)));
+        const xp = S.gainXp(Math.round((result.correct ? TYPE_XP[t.type] : 2) * (picked.echo ? 1.5 : 1) * (result.helped ? 0.5 : 1)));
         save.xp += xp.amount;
         let extra = '+' + xp.amount + ' XP';
         if (result.correct) { SQ.sfx.good(); if (G.st.healOnHit) save.hp = Math.min(G.maxHp, save.hp + G.st.healOnHit); }
@@ -534,18 +609,13 @@
         S.save();
         const close = () => { closeOverlay(); o.onResult(result.correct, { type: t.type }); if (G.save.hp <= 0 && !G.overlay) faint(); };
         if (o.noFeedback) { setTimeout(close, 300); return; }
-        const okCls = result.correct ? 'good' : result.score > 0 ? 'mid' : 'bad';
-        const f = el('div', { class: 'feedback ' + okCls },
-          el('div', { class: 'fb-title', html: (result.correct ? '✅ Richtig!' : result.score > 0 ? '🟡 Teilweise richtig' : '❌ Leider falsch') + ' <span class="fb-extra">' + extra + '</span>' }),
-          !result.correct && t.type === 'number' ? el('div', { class: 'fb-line', html: 'Deine Antwort: ' + result.given + ' · Erwartet: <b>' + result.expected + '</b>' }) : null,
-          t.explain ? el('div', { class: 'fb-explain', html: t.explain }) : null);
+        const f = SQ.tasks.feedback(t, result, extra);
         fb.appendChild(f);
-        const btn = el('button', { class: 'btn primary big', text: 'Weiter spielen ➜', onclick: close });
-        fb.appendChild(btn);
-        setTimeout(() => btn.focus(), 30);
-        f.scrollIntoView({ block: 'nearest' });
-      }
-    });
+        const btn = el('button', { class: 'btn primary big', text: 'Weiter spielen ➜ (Enter)', onclick: close });
+        // Weiter-Knopf immer sichtbar am unteren Rand, egal wie lang die Aufgabe ist
+        box.appendChild(el('div', { class: 'adv-sticky' }, el('span', { class: 'small', html: result.correct ? '✅ Richtig' : '❌ Falsch' }), btn));
+        setTimeout(() => { btn.focus(); f.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60);
+    }
   }
   function showOverlayNode(node) {
     G.overlay = true;
@@ -674,6 +744,12 @@
         g.beginPath(); g.moveTo(e.x + 16, e.y + 22); g.lineTo(e.x + 16 + (e.done ? 12 : -12), e.y + 2); g.stroke(); g.lineWidth = 1;
         emoji(g, '🔧', e.x + 16, e.y - 4 + bob, 18);
         if (!e.done && near(e, 40)) promptE(g, e.x + 16, e.y - 24, 'E: Maschine einstellen');
+        break;
+      }
+      case 'scroll': {
+        g.save(); g.shadowColor = '#f2c14e'; g.shadowBlur = 12 + 6 * Math.sin(G.t * 4);
+        emoji(g, '📜', e.x + 14, e.y + e.h - 6 + bob * 1.5, 28); g.restore();
+        if (near(e, 60)) promptE(g, e.x + 14, e.y + e.h - 40, 'Wissen: ' + C.topicInfo(e.topic).name);
         break;
       }
       case 'anvil': emoji(g, '⚒️', e.x + 20, e.y + 28, 30); if (near(e, 40)) promptE(g, e.x + 20, e.y - 10, 'E: Formel schmieden (Rune)'); break;

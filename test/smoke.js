@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),path=require('path');
 const root=process.argv[2]||path.join(__dirname,'..');
 const store={};
-const ctx={console,Math,JSON,Date,performance:{now:()=>Date.now()},localStorage:{getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v},document:{addEventListener(){}},navigator:{},requestAnimationFrame:()=>0};
+const ctx={console,Math,JSON,Date,performance:{now:()=>Date.now()},localStorage:{getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v},document:{addEventListener(){}},navigator:{},addEventListener(){},requestAnimationFrame:()=>0};
 ctx.window=ctx; vm.createContext(ctx);
 for(const f of ['js/util.js','js/state.js','data/inhalt.js','js/plots.js','js/tasks.js','js/content.js','js/skills.js','data/welt1.js','js/adventure.js'])
   vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),ctx,{filename:f});

@@ -20,21 +20,34 @@
   C.playable = (worldId) => C.templates.some((t) => t.world === worldId && !t.generic);
 
   /* ---------- generische Aufgaben aus der Inhaltsdatenbank ---------- */
-  function weakTopicPick(R, list) {
-    return R.weighted(list, (x) => 0.3 + S.weakness(x.topic));
+  /* zuletzt gezeigte Einzelinhalte (Karten, Aussagen), damit nichts doppelt kommt */
+  C.recentItems = [];
+  function remember(item) { C.recentItems.push(item); if (C.recentItems.length > 14) C.recentItems.shift(); }
+  function weakTopicPick(R, list, opts) {
+    let pool = list;
+    if (opts && opts.topics) { const f = pool.filter((x) => opts.topics.includes(x.topic)); if (f.length) pool = f; }
+    const fresh = pool.filter((x) => !C.recentItems.includes(x));
+    if (fresh.length) pool = fresh;
+    const pick = R.weighted(pool, (x) => 0.3 + S.weakness(x.topic));
+    remember(pick);
+    return pick;
   }
+  C.remember = remember;
   C.registerGeneric = function (w) {
     if (w.statements && w.statements.length >= 4) {
       C.add({
         id: 'w' + w.id + '_tf', world: w.id, topic: '*', type: 'tf', generic: true, weight: 1.2,
-        gen(R) {
-          // zwei Aussagen zu einem schwachen Thema, Rest gemischt, mindestens eine wahre und eine falsche
-          const first = weakTopicPick(R, w.statements);
-          let pool = R.shuffle(w.statements.filter((s) => s !== first));
+        gen(R, opts) {
+          // eine Aussage zu einem schwachen Thema, Rest gemischt, mindestens eine wahre und eine falsche
+          const first = weakTopicPick(R, w.statements, opts);
+          let base = w.statements;
+          if (opts && opts.topics) { const f = base.filter((x) => opts.topics.includes(x.topic)); if (f.length >= 6) base = f; }
+          const statements = base.includes(first) ? base : base.concat([first]);
+          let pool = R.shuffle(statements.filter((s) => s !== first));
           let chosen = [first].concat(pool.slice(0, 3));
           let guard = 0;
           while ((chosen.every((s) => s.correct) || chosen.every((s) => !s.correct)) && guard++ < 20) {
-            pool = R.shuffle(w.statements.filter((s) => s !== first));
+            pool = R.shuffle(statements.filter((s) => s !== first));
             chosen = [first].concat(pool.slice(0, 3));
           }
           chosen = R.shuffle(chosen);
@@ -50,8 +63,8 @@
     if (w.mcq && w.mcq.length) {
       C.add({
         id: 'w' + w.id + '_mcq', world: w.id, topic: '*', type: 'mc', generic: true, weight: 0.6,
-        gen(R) {
-          const q = weakTopicPick(R, w.mcq);
+        gen(R, opts) {
+          const q = weakTopicPick(R, w.mcq, opts);
           return SQ.tasks.makeMc(R, { topic: q.topic, prompt: q.q, correct: q.options[0], wrong: q.options.slice(1), explain: q.why || ('Richtig ist: <b>' + q.options[0] + '</b>') });
         }
       });
@@ -59,9 +72,20 @@
     if (w.cards && w.cards.length) {
       C.add({
         id: 'w' + w.id + '_card', world: w.id, topic: '*', type: 'card', generic: true,
-        gen(R) {
-          const c = weakTopicPick(R, w.cards);
+        gen(R, opts) {
+          const c = weakTopicPick(R, w.cards, opts);
           return { topic: c.topic, front: c.front, back: c.back };
+        }
+      });
+    }
+    if (w.multi && w.multi.length) {
+      C.add({
+        id: 'w' + w.id + '_ms', world: w.id, topic: '*', type: 'ms', generic: true, weight: 1,
+        gen(R, opts) {
+          const q = weakTopicPick(R, w.multi, opts);
+          const nWrong = Math.min(q.wrong.length, Math.max(2, 6 - q.right.length));
+          const options = R.shuffle(q.right.map((t) => ({ text: t, correct: true })).concat(R.sample(q.wrong, nWrong).map((t) => ({ text: t, correct: false }))));
+          return { topic: q.topic, prompt: q.q, options, explain: 'Richtig sind: ' + q.right.map((t) => '<b>' + t + '</b>').join(', ') + '.' };
         }
       });
     }
@@ -95,13 +119,18 @@
       if (old.length && R.chance(0.28)) { pool = old; echo = true; }
     }
     if (!pool.length) pool = C.templates.filter((t) => t.world === opts.world);
+    // nur Themen, die schon gelernt wurden (generische Vorlagen filtern intern)
+    if (opts.topics && !echo) {
+      const allowed = pool.filter((t) => t.topic === '*' || opts.topics.includes(t.topic));
+      if (allowed.length) pool = allowed;
+    }
     const tpl = R.weighted(pool, (t) => {
       let w = t.weight * (0.25 + tplWeakness(t));
       const idx = recent.lastIndexOf(t.id);
       if (idx >= 0) w *= idx >= recent.length - 2 ? 0.05 : 0.4;
       return w;
     });
-    const task = tpl.gen(R);
+    const task = tpl.gen(R, opts);
     task.type = task.type || tpl.type;
     task.topic = task.topic || tpl.topic;
     task.tplId = tpl.id;

@@ -143,7 +143,13 @@
   /* ---------- Skilltree ---------- */
   function skills() {
     const m = UI.screen('skills', 'Skilltree', toHub);
-    m.appendChild(el('p', { class: 'muted', html: 'Pro Level gibt es einen Skillpunkt. <b>Konzept-Talente</b> verlangen, dass du das Thema beherrschst: Rang 1 ab 20 %, Rang 2 ab 45 %, Rang 3 ab 70 % Beherrschung. Beherrschung wächst nur, wenn du ein Thema über mehrere Tage hinweg richtig wiederholst. Wissen ist hier wörtlich Stärke.' }));
+    m.appendChild(el('div', { class: 'info-box', html:
+      '<b>So funktioniert der Skilltree</b><br>Pro Level gibt es einen <b>Skillpunkt</b>. Die allgemeinen Talente kannst du sofort lernen. ' +
+      'Die <b>Konzept-Talente</b> gehören zu je einem Thema der Vorlesung und brauchen zusätzlich <b>Beherrschung</b>.' +
+      '<br><br><b>Was ist Beherrschung?</b> Sie zeigt, wie sicher du ein Thema kannst (0 bis 100 %, grüner Balken unter jedem Talent). ' +
+      'Sie steigt, wenn du Aufgaben zu dem Thema richtig beantwortest, und zwar am stärksten, wenn du es mit Abstand wiederholst: nach 10 Minuten, dann nach 1, 3, 7 und 21 Tagen. ' +
+      'Mehrere richtige Antworten direkt hintereinander zählen nur einmal pro Wiederholungsstufe. Falsche Antworten senken die Beherrschung. ' +
+      '<br>Rang 1 braucht 20 %, Rang 2 braucht 45 %, Rang 3 braucht 70 %. So wirst du im Spiel genau dann stärker, wenn du das Thema wirklich kannst.' }));
     m.appendChild(el('div', { class: 'sp-line', html: 'Verfügbare Skillpunkte: <b>' + S.data.skillPoints + '</b>' }));
     const st = K.stats();
     m.appendChild(el('div', { class: 'stat-line muted small', text: 'Aktuell: ' + st.maxHp + ' LP · ' + st.baseDmg + ' Grundschaden · ' + Math.round(st.crit * 100) + ' % Krit · Krit-Schaden ×' + st.critMult.toFixed(2) + ' · ' + st.fifty + ' Joker' }));
@@ -168,7 +174,7 @@
       el('div', { class: 'sk-desc', text: r ? 'Jetzt: ' + sk.desc(r) : 'Rang 1: ' + sk.desc(1) }),
       r < sk.max && r > 0 ? el('div', { class: 'sk-next muted small', text: 'Nächster Rang: ' + sk.desc(r + 1) }) : null,
       isTopic ? el('div', { class: 'mastery-bar small' }, el('div', { class: 'mfill', style: { width: mast * 100 + '%' } }), el('span', { text: Math.round(mast * 100) + ' % beherrscht' })) : null);
-    const btn = el('button', { class: 'btn small ' + (can.ok ? 'primary' : ''), disabled: !can.ok, text: can.ok ? 'Lernen (1 SP)' : can.why });
+    const btn = el('button', { class: 'btn small ' + (can.ok ? 'primary' : ''), disabled: !can.ok, text: can.ok ? 'Lernen (1 SP)' : can.why, title: isTopic ? 'Beherrschung steigt durch richtige Antworten zu „' + topic.name + '“, besonders bei Wiederholung nach Tagen.' : '' });
     btn.addEventListener('click', () => { if (K.learn(id, isTopic)) { SQ.sfx.good(); skills(); } });
     card.appendChild(btn);
     return card;
@@ -201,14 +207,14 @@
         const mast = S.mastery(t.id);
         tl.appendChild(el('div', { class: 'topic' },
           el('div', { class: 'tp-name', text: t.name }),
-          el('div', { class: 'tp-sum', text: t.summary }),
+          el('div', { class: 'tp-sum', html: t.summary }),
           el('div', { class: 'mastery-bar small' }, el('div', { class: 'mfill', style: { width: mast * 100 + '%' } }), el('span', { text: Math.round(mast * 100) + ' %' }))));
       });
       body.appendChild(tl);
       body.appendChild(el('h3', { text: 'Formelsammlung' }));
       const fl = el('div', { class: 'formula-list' });
       w.formulas.forEach((f) => fl.appendChild(el('div', { class: 'formula' },
-        el('div', { class: 'f-name', text: f.name }), el('div', { class: 'f-eq', text: f.f }), f.note ? el('div', { class: 'f-note muted small', text: f.note }) : null)));
+        el('div', { class: 'f-name', text: f.name }), el('div', { class: 'f-eq', html: f.tex ? '$$' + f.tex + '$$' : f.f }), f.note ? el('div', { class: 'f-note muted small', html: f.note }) : null)));
       body.appendChild(fl);
     }
     draw();
@@ -275,13 +281,11 @@
       const body = el('div', { class: 'task-body' }); panel.appendChild(body);
       SQ.tasks.render(body, task, {
         fifty: () => 99, useFifty: () => true,
+        helpCost: 'halbe XP', onHelp: () => {},
         onAnswer: (result) => {
           if (result.parts) result.parts.forEach((p) => S.record(p.topic, null, p.correct)); else S.record(task.topic, task.tplId, result.correct);
-          const xp = S.gainXp(Math.round((result.correct ? 4 : 1)));
-          const box = el('div', { class: 'feedback ' + (result.correct ? 'good' : result.score > 0 ? 'mid' : 'bad') },
-            el('div', { class: 'fb-title', html: (result.correct ? '✅ Richtig!' : result.score > 0 ? '🟡 Teilweise richtig' : '❌ Falsch') + ' <span class="fb-extra">+' + xp.amount + ' XP</span>' }),
-            !result.correct && task.type === 'number' ? el('div', { class: 'fb-line', html: 'Deine Antwort: ' + result.given + ' · Erwartet: <b>' + result.expected + '</b>' }) : null,
-            task.explain ? el('div', { class: 'fb-explain', html: task.explain }) : null);
+          const xp = S.gainXp(Math.round((result.correct ? 4 : 1) * (result.helped ? 0.5 : 1)));
+          const box = SQ.tasks.feedback(task, result, '+' + xp.amount + ' XP');
           fb.appendChild(box);
           const b = el('button', { class: 'btn primary big', text: 'Nächste Aufgabe ➜', onclick: next });
           fb.appendChild(b);

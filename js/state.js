@@ -38,6 +38,7 @@
     try { d = parse(localStorage.getItem(KEY)); } catch (e) { d = null; }
     if (!d) { try { d = parse(localStorage.getItem(KEY + '-backup')); } catch (e) { d = null; } }
     S.data = d ? Object.assign(fresh(), d) : fresh();
+    if (typeof S.data.xp !== 'number' || !isFinite(S.data.xp)) S.data.xp = 0;
     try { localStorage.setItem(KEY + '-test', '1'); localStorage.removeItem(KEY + '-test'); } catch (e) { S.storageOk = false; }
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* egal */ }
   };
@@ -88,6 +89,8 @@
     const d = S.data;
     const bonus = 1 + 0.1 * (SQ.skills ? SQ.skills.rank('gelehrter') : 0);
     amount = Math.round(amount * bonus);
+    if (typeof amount !== 'number' || !isFinite(amount)) amount = 0;
+    if (typeof d.xp !== 'number' || !isFinite(d.xp)) d.xp = 0;
     d.xp += amount;
     let ups = 0;
     while (d.xp >= S.xpForNext(d.level)) { d.xp -= S.xpForNext(d.level); d.level++; d.skillPoints++; ups++; }

@@ -17,77 +17,116 @@ SQ.inhalt = [
     world: 'Tal der Federn', icon: '🌿', boss: 'Der Nichtlineare Koloss', bossIcon: '🗿',
     summary: 'Rückblick auf den linearen Einmassenschwinger, Definition von Linearität und Superposition, Ursachen von Nichtlinearitäten (Geometrie, Kennlinien von Federn, Dämpfern, Lagerspiel und Reibung).',
     topics: [
-      { id: 'ems', name: 'Linearer Einmassenschwinger', summary: 'Masse m, Feder c, Dämpfer b, äußere Kraft F(t): m·ẍ + b·ẋ + c·x = F(t) + m·g.' },
-      { id: 'normalform', name: 'Normalform und Kenngrößen', summary: 'Teilen durch m: ẍ + 2Dω·ẋ + ω²·x = F(t)/m + g mit ω² = c/m, 2Dω = b/m, f = ω/2π, T = 1/f.' },
-      { id: 'loesung', name: 'Lösung der DGL', summary: 'x = x_h + x_p. Ansatz Ce^{λt} führt auf das charakteristische Polynom λ² + 2Dωλ + ω² = 0. Statische Ruhelage g/ω², Duhamelintegral für F(t).' },
-      { id: 'linearitaet', name: 'Definition Linearität', summary: 'Ein Operator ist linear, wenn er homogen und additiv ist: Q(α₁q₁ + α₂q₂) = α₁Q(q₁) + α₂Q(q₂).' },
-      { id: 'superposition', name: 'Superposition', summary: 'Nur bei linearen Systemen: Lösung zerlegbar, Anteile einzeln berechnen und addieren (Lasten, Anfangsbedingungen, Duhamel).' },
-      { id: 'zustandsraum', name: 'Lineare Systeme im Zustandsraum', summary: 'Allgemeines lineares System ẋ = C(t)·x + p(t) mit C ≠ C(x). Koeffizienten dürfen von t abhängen, aber nicht vom Zustand.' },
-      { id: 'ursachen', name: 'Ursachen von Nichtlinearitäten', summary: 'Beim Aufstellen der Bewegungsgleichung: (1) Geometrie/Kinematik, (2) physikalische Prinzipe, (3) Kennlinien. (1) und (3) sind die häufigsten Quellen.' },
-      { id: 'kennlinien', name: 'Nichtlineare Kennlinien', summary: 'Progressive/degressive Feder F = kx(1 ± ax²), Lagerspiel, Öldämpfer F ~ ẋ², Coulombsche Reibung und deren Glättung.' }
+      { id: 'ems', name: 'Linearer Einmassenschwinger', summary: 'Masse $m$, Feder $c$, Dämpfer $b$, äußere Kraft $F(t)$: $m\\ddot x + b\\dot x + cx = F(t) + mg$.' },
+      { id: 'normalform', name: 'Normalform und Kenngrößen', summary: 'Teilen durch $m$: $\\ddot x + 2D\\omega\\dot x + \\omega^2 x = \\frac{F(t)}{m} + g$ mit $\\omega^2 = \\frac{c}{m}$, $2D\\omega = \\frac{b}{m}$.' },
+      { id: 'loesung', name: 'Lösung der DGL', summary: '$x = x_h + x_p$. Ansatz $Ce^{\\lambda t}$ führt auf $\\lambda^2 + 2D\\omega\\lambda + \\omega^2 = 0$. Statische Ruhelage $g/\\omega^2$, Duhamelintegral für $F(t)$.' },
+      { id: 'linearitaet', name: 'Definition Linearität', summary: 'Linear heißt homogen und additiv: $Q(\\alpha_1 q_1 + \\alpha_2 q_2) = \\alpha_1 Q(q_1) + \\alpha_2 Q(q_2)$.' },
+      { id: 'superposition', name: 'Superposition', summary: 'Nur bei linearen Systemen: Lösung zerlegen, Anteile einzeln berechnen und addieren.' },
+      { id: 'zustandsraum', name: 'Lineare Systeme im Zustandsraum', summary: '$\\dot{\\mathbf x} = \\mathbf C(t)\\,\\mathbf x + \\mathbf p(t)$ mit $\\mathbf C \\neq \\mathbf C(\\mathbf x)$.' },
+      { id: 'ursachen', name: 'Ursachen von Nichtlinearitäten', summary: 'Geometrie/Kinematik, physikalische Prinzipe, Kennlinien. Geometrie und Kennlinien sind am häufigsten.' },
+      { id: 'kennlinien', name: 'Nichtlineare Kennlinien', summary: 'Progressive/degressive Feder, Lagerspiel, Öldämpfer, Coulombsche Reibung.' }
     ],
+    /* Lernkarten: werden im Level als Wissensrolle gefunden, bevor das Thema abgefragt wird */
+    lessons: {
+      ems: '<p>Das Grundmodell der Vorlesung: eine <b>Masse</b> $m$ hängt an einer <b>Feder</b> (Steifigkeit $c$ in N/m) und einem <b>Dämpfer</b> (Konstante $b$ in Ns/m). Von außen kann eine Kraft $F(t)$ wirken.</p>' +
+        '<ul><li>Federkraft $F_F = c\\,x$, wächst mit der Auslenkung</li><li>Dämpferkraft $F_D = b\\,\\dot x$, wächst mit der Geschwindigkeit</li><li>$\\dot x$ ist die Geschwindigkeit, $\\ddot x$ die Beschleunigung</li></ul>' +
+        '<p>Kräftegleichgewicht (Newton) für den hängenden Schwinger:</p>$$m\\ddot x + b\\dot x + c\\,x = F(t) + m\\,g$$',
+      normalform: '<p>Teilt man die Bewegungsgleichung durch $m$, erhält man die <b>Normalform</b>:</p>$$\\ddot x + 2D\\omega\\,\\dot x + \\omega^2 x = \\frac{F(t)}{m} + g$$' +
+        '<ul><li>Eigenkreisfrequenz $\\omega = \\sqrt{\\dfrac{c}{m}}$ in rad/s</li><li>Lehrsches Dämpfungsmaß $D = \\dfrac{b}{2\\sqrt{c\\,m}}$ (ohne Einheit)</li><li>Frequenz $f = \\dfrac{\\omega}{2\\pi}$, Periodendauer $T = \\dfrac{1}{f} = \\dfrac{2\\pi}{\\omega}$</li></ul>' +
+        '<p>Verhalten: $D=0$ ungedämpft, $0<D<1$ klingt schwingend ab, $D=1$ aperiodischer Grenzfall (schnellste Rückkehr ohne Überschwingen), $D>1$ Kriechfall, $D<0$ schaukelt sich auf.</p>' +
+        '<p class="muted">Beispiel: $m = 2$ kg, $c = 200$ N/m → $\\omega = \\sqrt{100} = 10$ rad/s, $T = 2\\pi/10 \\approx 0{,}63$ s.</p>',
+      loesung: '<p>Die Lösung einer linearen DGL besteht aus zwei Teilen: $x(t) = x_h(t) + x_p(t)$.</p>' +
+        '<p><b>Homogener Teil:</b> Ansatz $x_h = C e^{\\lambda t}$ einsetzen, $Ce^{\\lambda t}$ ausklammern. Es bleibt das charakteristische Polynom</p>$$\\lambda^2 + 2D\\omega\\lambda + \\omega^2 = 0 \\;\\Rightarrow\\; \\lambda_{1,2} = -D\\omega \\pm i\\,\\omega\\sqrt{1-D^2}$$' +
+        '<ul><li>Realteil $-D\\omega$: wie schnell die Schwingung abklingt</li><li>Imaginärteil $\\omega_d = \\omega\\sqrt{1-D^2}$: gedämpfte Kreisfrequenz</li><li>Betrag $|\\lambda| = \\sqrt{\\mathrm{Re}^2 + \\mathrm{Im}^2} = \\omega$, daher $D = -\\dfrac{\\mathrm{Re}\\,\\lambda}{|\\lambda|}$</li></ul>' +
+        '<p><b>Partikulärer Teil:</b> für die Gewichtskraft die statische Ruhelage $x_{stat} = \\dfrac{g}{\\omega^2} = \\dfrac{m g}{c}$, für beliebige $F(t)$ das Duhamelintegral.</p>',
+      linearitaet: '<p>Ein Operator $Q$ (eine Rechenvorschrift Eingang → Ausgang) ist <b>linear</b>, wenn er</p><ul><li><b>homogen</b> ist: $Q(\\alpha q) = \\alpha\\,Q(q)$</li><li><b>additiv</b> ist: $Q(q_1 + q_2) = Q(q_1) + Q(q_2)$</li></ul>' +
+        '$$Q(\\alpha_1 q_1 + \\alpha_2 q_2) = \\alpha_1 Q(q_1) + \\alpha_2 Q(q_2)$$' +
+        '<p>Test: Kann man Faktoren herausziehen und Summen aufteilen? Ableiten, Integrieren, Multiplizieren mit Konstanten: linear. $a q^2$: $a(q_1+q_2)^2$ enthält den Mischterm $2a\\,q_1 q_2$, also nichtlinear. Vorsicht: $q + 5$ ist nur affin, nicht linear.</p>',
+      superposition: '<p><b>Superposition</b> heißt: Bei einem linearen System darf man die Antworten auf einzelne Ursachen getrennt berechnen und einfach <b>addieren</b>.</p>' +
+        '<p>Beim Einmassenschwinger wurde das ausgenutzt:</p><ul><li>Zerlegung $x = x_h + x_p$</li><li>Ausklammern von $Ce^{\\lambda t}$</li><li>Partikuläre Lösung für $F(t)$ und $g$ getrennt, dann addiert</li><li>Duhamelintegral (Kräfte zerlegbar)</li><li>Integrationskonstanten für jede Anfangsbedingung getrennt bestimmen und addieren</li></ul>' +
+        '<p>Bei nichtlinearen Systemen ist das <b>verboten</b>, auch bei kleinen Amplituden.</p>',
+      zustandsraum: '<p>Jede DGL höherer Ordnung lässt sich als System erster Ordnung schreiben. Beim EMS mit $x_1 = x$, $x_2 = \\dot x$:</p>' +
+        '$$\\begin{pmatrix}\\dot x_1\\\\ \\dot x_2\\end{pmatrix} = \\begin{pmatrix}0 & 1\\\\ -\\frac{c}{m} & -\\frac{b}{m}\\end{pmatrix}\\begin{pmatrix}x_1\\\\ x_2\\end{pmatrix} + \\begin{pmatrix}0\\\\ \\frac{F(t)}{m} + g\\end{pmatrix}$$' +
+        '<p>Allgemein ist ein System <b>linear</b>, wenn es die Form $\\dot{\\mathbf x} = \\mathbf C(t)\\,\\mathbf x + \\mathbf p(t)$ hat und die Matrix <b>nicht vom Zustand</b> abhängt: $\\mathbf C \\neq \\mathbf C(\\mathbf x)$.</p>' +
+        '<p class="muted">Zeitabhängige Koeffizienten wie $t^2\\ddot x$ oder $\\cos(t)\\,x$ sind erlaubt. $x^3$, $\\sin x$, $x\\dot x$ oder $|\\dot x|\\dot x$ machen das System nichtlinear.</p>',
+      ursachen: '<p>Beim Aufstellen von Bewegungsgleichungen können an drei Stellen Nichtlinearitäten entstehen:</p><ol><li><b>Geometrische / kinematische Beziehungen</b>, z.B. Federlänge $\\sqrt{(x-l)^2 + y^2}$ oder $\\sin\\varphi$ beim Pendel</li><li><b>Physikalische / mathematische Prinzipe</b></li><li><b>Kennlinien / Kennfelder</b> von Federn, Dämpfern, Reibung, Spiel</li></ol>' +
+        '<p><b>(1) und (3) sind die häufigsten Quellen.</b> Auch zwei Federn mit linearer Kennlinie können über die Geometrie (Wurzelterm der Federlänge) ein nichtlineares System ergeben.</p>',
+      kennlinien: '<ul><li><b>Feder:</b> $F(x) = k\\,x\\,(1 \\pm a x^2)$. Mit $+$ <b>progressiv</b> (wird steifer), mit $-$ <b>degressiv</b> (wird weicher).</li>' +
+        '<li><b>Lagerspiel:</b> $F = 0$ für $|x| \\le a$, sonst $F = c(x \\mp a)$. Knick bei $\\pm a$: stetig, aber nicht stetig differenzierbar.</li>' +
+        '<li><b>Öldämpfer mit Bohrungen:</b> Bernoulli und Kontinuität ergeben $F = \\tfrac12\\,\\rho\\,\\dfrac{A_K^3}{A_B^2}\\,\\dot x^2$, also quadratisch (progressiv).</li>' +
+        '<li><b>Coulombsche Reibung:</b> springt bei $v = 0$ (unstetig, Haftkraft $F_H$ größer als Gleitkraft $F_G$). Geglättet: stetig, aber mit Knick. Mit arctan Funktionen: stetig und stetig differenzierbar.</li></ul>'
+    },
     formulas: [
-      { topic: 'ems', name: 'Bewegungsgleichung EMS', f: 'm·ẍ + b·ẋ + c·x = F(t) + m·g', note: 'Federkraft c·x, Dämpferkraft b·ẋ' },
-      { topic: 'normalform', name: 'Normalform', f: 'ẍ + 2Dω·ẋ + ω²·x = F(t)/m + g' },
-      { topic: 'normalform', name: 'Eigenkreisfrequenz', f: 'ω = √(c/m)', note: 'Einheit rad/s' },
-      { topic: 'normalform', name: 'Eigenfrequenz, Periodendauer', f: 'f = ω/(2π),   T = 1/f = 2π/ω' },
-      { topic: 'normalform', name: 'Lehrsches Dämpfungsmaß', f: 'D = b / (2·√(c·m))', note: 'aus 2Dω = b/m' },
-      { topic: 'loesung', name: 'Charakteristisches Polynom', f: 'λ² + 2Dωλ + ω² = 0' },
-      { topic: 'loesung', name: 'Eigenwerte', f: 'λ₁,₂ = −Dω ± iω√(1 − D²)', note: 'für D < 1' },
-      { topic: 'loesung', name: 'Gedämpfte Eigenkreisfrequenz', f: 'ω_d = ω·√(1 − D²)' },
-      { topic: 'loesung', name: 'Homogene Lösung (D < 1)', f: 'x_h(t) = e^(−Dωt)·(C₁cos ω_d t + C₂sin ω_d t)' },
-      { topic: 'loesung', name: 'Statische Ruhelage', f: 'x_p,g = g/ω² = m·g/c' },
-      { topic: 'loesung', name: 'Duhamelintegral', f: 'x_p,F(t) = 1/(mω_d) ∫₀ᵗ e^(−Dω(t−τ)) sin(ω_d(t−τ)) F(τ) dτ', note: 'aus Variation der Konstanten' },
-      { topic: 'linearitaet', name: 'Linearität (homogen + additiv)', f: 'Q(α₁q₁ + α₂q₂) = α₁Q(q₁) + α₂Q(q₂)' },
-      { topic: 'zustandsraum', name: 'Allgemeines lineares System', f: 'ẋ = C(t)·x + p(t),   C ≠ C(x)' },
-      { topic: 'zustandsraum', name: 'EMS als System 1. Ordnung', f: 'ẋ₁ = x₂,   ẋ₂ = −(c/m)x₁ − (b/m)x₂ + F(t)/m + g' },
-      { topic: 'kennlinien', name: 'Progressive / degressive Feder', f: 'F(x) = k·x·(1 ± a·x²)', note: '+ progressiv, − degressiv' },
-      { topic: 'kennlinien', name: 'Lagerspiel', f: 'F = c(x − a) für x > a,   0 für |x| ≤ a,   c(x + a) für x < −a' },
-      { topic: 'kennlinien', name: 'Öldämpfer mit Bohrungen', f: 'F = ½·ρ·(A_K³/A_B²)·ẋ²', note: 'Bernoulli + Kontinuität A_K·ẋ = A_B·v_B' },
-      { topic: 'kennlinien', name: 'Geglättete Reibkennlinie', f: 'F = a·sin(b·arctan(c(1 − d)v + d·arctan(a·v)))', note: 'stetig und stetig differenzierbar' }
+      { topic: 'ems', name: 'Bewegungsgleichung EMS', tex: 'm\\ddot x + b\\dot x + c\\,x = F(t) + m\\,g', note: 'Federkraft $c\\,x$, Dämpferkraft $b\\dot x$' },
+      { topic: 'normalform', name: 'Normalform', tex: '\\ddot x + 2D\\omega\\,\\dot x + \\omega^2 x = \\frac{F(t)}{m} + g' },
+      { topic: 'normalform', name: 'Eigenkreisfrequenz', tex: '\\omega = \\sqrt{\\frac{c}{m}}', note: 'Einheit rad/s' },
+      { topic: 'normalform', name: 'Eigenfrequenz, Periodendauer', tex: 'f = \\frac{\\omega}{2\\pi}, \\quad T = \\frac{1}{f} = \\frac{2\\pi}{\\omega}' },
+      { topic: 'normalform', name: 'Lehrsches Dämpfungsmaß', tex: 'D = \\frac{b}{2\\sqrt{c\\,m}}', note: 'aus $2D\\omega = b/m$' },
+      { topic: 'loesung', name: 'Charakteristisches Polynom', tex: '\\lambda^2 + 2D\\omega\\lambda + \\omega^2 = 0' },
+      { topic: 'loesung', name: 'Eigenwerte', tex: '\\lambda_{1,2} = -D\\omega \\pm i\\,\\omega\\sqrt{1-D^2}', note: 'für $D < 1$' },
+      { topic: 'loesung', name: 'Gedämpfte Eigenkreisfrequenz', tex: '\\omega_d = \\omega\\sqrt{1-D^2}' },
+      { topic: 'loesung', name: 'Homogene Lösung (D < 1)', tex: 'x_h(t) = e^{-D\\omega t}\\left(C_1\\cos\\omega_d t + C_2\\sin\\omega_d t\\right)' },
+      { topic: 'loesung', name: 'Statische Ruhelage', tex: 'x_{stat} = \\frac{g}{\\omega^2} = \\frac{m\\,g}{c}' },
+      { topic: 'loesung', name: 'Duhamelintegral', tex: 'x_{p,F}(t) = \\frac{1}{m\\omega_d}\\int_0^t e^{-D\\omega(t-\\tau)}\\sin\\big(\\omega_d(t-\\tau)\\big)F(\\tau)\\,d\\tau', note: 'aus Variation der Konstanten' },
+      { topic: 'linearitaet', name: 'Linearität (homogen + additiv)', tex: 'Q(\\alpha_1 q_1 + \\alpha_2 q_2) = \\alpha_1 Q(q_1) + \\alpha_2 Q(q_2)' },
+      { topic: 'zustandsraum', name: 'Allgemeines lineares System', tex: '\\dot{\\mathbf x} = \\mathbf C(t)\\,\\mathbf x + \\mathbf p(t), \\quad \\mathbf C \\neq \\mathbf C(\\mathbf x)' },
+      { topic: 'zustandsraum', name: 'EMS als System 1. Ordnung', tex: '\\dot x_1 = x_2, \\quad \\dot x_2 = -\\frac{c}{m}x_1 - \\frac{b}{m}x_2 + \\frac{F(t)}{m} + g' },
+      { topic: 'kennlinien', name: 'Progressive / degressive Feder', tex: 'F(x) = k\\,x\\,(1 \\pm a\\,x^2)', note: '$+$ progressiv, $-$ degressiv' },
+      { topic: 'kennlinien', name: 'Lagerspiel', tex: 'F = \\begin{cases} c(x-a) & x > a\\\\ 0 & |x| \\le a\\\\ c(x+a) & x < -a\\end{cases}' },
+      { topic: 'kennlinien', name: 'Öldämpfer mit Bohrungen', tex: 'F = \\frac12\\,\\rho\\,\\frac{A_K^3}{A_B^2}\\,\\dot x^2', note: 'Bernoulli + Kontinuität $A_K\\dot x = A_B v_B$' },
+      { topic: 'kennlinien', name: 'Geglättete Reibkennlinie', tex: 'F = a\\sin\\!\\big(b\\arctan(c(1-d)v + d\\arctan(a v))\\big)', note: 'stetig und stetig differenzierbar' }
     ],
     cards: [
-      { topic: 'ems', front: 'Welche Bauteile hat der lineare Einmassenschwinger und wie lautet seine Bewegungsgleichung?', back: 'Masse m, Feder c, Dämpfer b, optional äußere Kraft F(t).<br><b>m·ẍ + b·ẋ + c·x = F(t) + m·g</b>' },
-      { topic: 'normalform', front: 'Wie kommt man zur Normalform und was liest man daraus ab?', back: 'Durch m teilen: <b>ẍ + 2Dω·ẋ + ω²·x = F(t)/m + g</b>.<br>ω² = c/m (Eigenkreisfrequenz), 2Dω = b/m (D: Lehrsches Dämpfungsmaß).' },
-      { topic: 'normalform', front: 'Was bedeuten D = 0, 0 < D < 1, D = 1 und D > 1?', back: 'D = 0: ungedämpft, schwingt ewig.<br>0 < D < 1: gedämpfte Schwingung, klingt ab.<br>D = 1: aperiodischer Grenzfall, schnellste Rückkehr ohne Überschwingen.<br>D > 1: Kriechfall, kriecht ohne Schwingung zurück.' },
-      { topic: 'loesung', front: 'Wie entsteht das charakteristische Polynom?', back: 'Ansatz x_h = C·e^(λt) in die homogene DGL einsetzen, C·e^(λt) ausklammern (geht wegen Linearität):<br><b>λ² + 2Dωλ + ω² = 0</b>' },
-      { topic: 'loesung', front: 'Was ist die statische Ruhelage beim hängenden Einmassenschwinger?', back: 'Partikuläre Lösung für die rechte Seite g (Ansatz nach Art der rechten Seite x_p = C₃):<br><b>x_stat = g/ω² = m·g/c</b>' },
-      { topic: 'linearitaet', front: 'Wann ist ein Operator Q linear?', back: 'Wenn er <b>homogen</b> Q(αq) = αQ(q) und <b>additiv</b> Q(q₁ + q₂) = Q(q₁) + Q(q₂) ist, zusammen:<br>Q(α₁q₁ + α₂q₂) = α₁Q(q₁) + α₂Q(q₂)' },
-      { topic: 'linearitaet', front: 'Warum ist Q(q) = a·q² nichtlinear?', back: 'a(α₁q₁ + α₂q₂)² = α₁²aq₁² + α₂²aq₂² + <b>2α₁α₂aq₁q₂</b> ≠ α₁aq₁² + α₂aq₂². Mischterm und Quadrate der Faktoren verletzen die Linearität.' },
-      { topic: 'superposition', front: 'Wo wird bei der Lösung des EMS die Linearität ausgenutzt?', back: '• Zerlegung x = x_h + x_p<br>• Ausklammern von C·e^(λt)<br>• Partikuläre Lösung aufteilen und addieren (Superposition)<br>• Ansatz nach Art der rechten Seite<br>• Duhamelintegral (Kräfte zerlegbar)<br>• Integrationskonstanten je Anfangsbedingung getrennt berechnen und addieren' },
-      { topic: 'zustandsraum', front: 'Wie sieht ein allgemeines lineares System im Zustandsraum aus?', back: '<b>ẋ = C(t)·x + p(t)</b> mit C ≠ C(x). Die Matrix darf von der Zeit abhängen, aber nicht vom Zustand x.' },
-      { topic: 'ursachen', front: 'Welche drei Schritte beim Aufstellen von Bewegungsgleichungen können Nichtlinearitäten erzeugen? Welche sind am häufigsten?', back: '(1) Geometrische / kinematische Beziehungen<br>(2) Anwendung physikalischer / mathematischer Prinzipe<br>(3) Kennlinien / Kennfelder<br><b>(1) und (3)</b> sind die überwiegenden Quellen.' },
-      { topic: 'ursachen', front: 'Wie können zwei lineare Federn ein nichtlineares System ergeben?', back: 'Durch die <b>Geometrie</b>: Die Federlänge hängt über einen Wurzelterm √((x − l)² + y²) von den Koordinaten ab. Die Bewegungsgleichungen werden dadurch nichtlinear.' },
-      { topic: 'kennlinien', front: 'Was ist eine progressive und was eine degressive Federkennlinie?', back: 'F(x) = k·x·(1 ± a·x²).<br><b>Progressiv (+)</b>: Feder wird mit wachsender Auslenkung steifer.<br><b>Degressiv (−)</b>: Feder wird weicher.' },
-      { topic: 'kennlinien', front: 'Welche Eigenschaft hat die Kennlinie mit Lagerspiel?', back: 'Im Spiel |x| ≤ a keine Kraft, außerhalb c(x ∓ a). Die Kennlinie ist stetig, aber <b>nicht stetig differenzierbar</b> (Knicke bei ±a). Lagerspiel ist praktisch immer vorhanden.' },
-      { topic: 'kennlinien', front: 'Wie hängt die Kraft eines Öldämpfers mit Bohrungen von der Geschwindigkeit ab?', back: 'Bernoulli + Kontinuität: <b>F = ½ρ(A_K³/A_B²)ẋ²</b>. Quadratisch, also progressiv. In der Simulation oft um den Betriebspunkt linearisiert, in Fahrzeugen über Ventile linearisiert.' },
-      { topic: 'kennlinien', front: 'Welche Probleme hat die Coulombsche Reibkennlinie und wie geht man damit um?', back: 'Coulomb: <b>Unstetigkeit bei v = 0</b> (Sprung zwischen ±F_G, Haftkraft F_H). "Stetig gemachte" Kennlinie ist stetig, aber nicht stetig differenzierbar. Mit einer arctan-Funktion erhält man eine <b>stetige und stetig differenzierbare</b> Approximation.' }
+      { topic: 'ems', front: 'Wie lautet die Bewegungsgleichung des linearen Einmassenschwingers?', back: '$$m\\ddot x + b\\dot x + c\\,x = F(t) + m\\,g$$Masse $m$, Feder $c$, Dämpfer $b$, äußere Kraft $F(t)$.' },
+      { topic: 'normalform', front: 'Wie kommt man zur Normalform und was liest man daraus ab?', back: 'Durch $m$ teilen: $$\\ddot x + 2D\\omega\\dot x + \\omega^2 x = \\frac{F(t)}{m} + g$$ $\\omega^2 = c/m$ (Eigenkreisfrequenz), $2D\\omega = b/m$ ($D$: Lehrsches Dämpfungsmaß).' },
+      { topic: 'normalform', front: 'Was bedeuten $D = 0$, $0 < D < 1$, $D = 1$ und $D > 1$?', back: '$D = 0$: ungedämpft, schwingt ewig.<br>$0 < D < 1$: gedämpfte Schwingung, klingt ab.<br>$D = 1$: aperiodischer Grenzfall, schnellste Rückkehr ohne Überschwingen.<br>$D > 1$: Kriechfall.' },
+      { topic: 'loesung', front: 'Wie entsteht das charakteristische Polynom?', back: 'Ansatz $x_h = Ce^{\\lambda t}$ in die homogene DGL einsetzen und $Ce^{\\lambda t}$ ausklammern (geht wegen Linearität): $$\\lambda^2 + 2D\\omega\\lambda + \\omega^2 = 0$$' },
+      { topic: 'loesung', front: 'Was ist die statische Ruhelage beim hängenden Einmassenschwinger?', back: 'Partikuläre Lösung für $g$ (Ansatz nach Art der rechten Seite): $$x_{stat} = \\frac{g}{\\omega^2} = \\frac{m g}{c}$$' },
+      { topic: 'loesung', front: 'Wie bestimmt man $D$ aus den Eigenwerten $\\lambda_{1,2} = \\mathrm{Re} \\pm i\\,\\mathrm{Im}$?', back: '$|\\lambda| = \\sqrt{\\mathrm{Re}^2 + \\mathrm{Im}^2} = \\omega$ und $\\mathrm{Re} = -D\\omega$, also $$D = -\\frac{\\mathrm{Re}}{|\\lambda|}$$' },
+      { topic: 'linearitaet', front: 'Wann ist ein Operator $Q$ linear?', back: 'Wenn er homogen $Q(\\alpha q) = \\alpha Q(q)$ und additiv $Q(q_1 + q_2) = Q(q_1) + Q(q_2)$ ist: $$Q(\\alpha_1 q_1 + \\alpha_2 q_2) = \\alpha_1 Q(q_1) + \\alpha_2 Q(q_2)$$' },
+      { topic: 'linearitaet', front: 'Warum ist $Q(q) = a q^2$ nichtlinear?', back: '$a(\\alpha_1 q_1 + \\alpha_2 q_2)^2 = \\alpha_1^2 a q_1^2 + \\alpha_2^2 a q_2^2 + 2\\alpha_1\\alpha_2 a q_1 q_2$. Der Mischterm und die quadrierten Faktoren verletzen die Linearität.' },
+      { topic: 'zustandsraum', front: 'Wie sieht ein allgemeines lineares System im Zustandsraum aus?', back: '$$\\dot{\\mathbf x} = \\mathbf C(t)\\,\\mathbf x + \\mathbf p(t), \\quad \\mathbf C \\neq \\mathbf C(\\mathbf x)$$ Die Matrix darf von der Zeit abhängen, aber nicht vom Zustand.' },
+      { topic: 'ursachen', front: 'Wie können zwei lineare Federn ein nichtlineares System ergeben?', back: 'Über die <b>Geometrie</b>: Die Federlänge hängt über $\\sqrt{(x-l)^2 + y^2}$ von den Koordinaten ab.' },
+      { topic: 'kennlinien', front: 'Was ist eine progressive und was eine degressive Federkennlinie?', back: '$F(x) = k\\,x\\,(1 \\pm a x^2)$. Progressiv ($+$): wird steifer. Degressiv ($-$): wird weicher.' },
+      { topic: 'kennlinien', front: 'Welche Eigenschaft hat die Kennlinie mit Lagerspiel?', back: 'Im Spiel $|x| \\le a$ keine Kraft, außerhalb $c(x \\mp a)$. Stetig, aber <b>nicht stetig differenzierbar</b> (Knicke bei $\\pm a$).' },
+      { topic: 'kennlinien', front: 'Wie hängt die Kraft eines Öldämpfers mit Bohrungen von der Geschwindigkeit ab?', back: '$$F = \\frac12\\rho\\frac{A_K^3}{A_B^2}\\dot x^2$$ Quadratisch, also progressiv. In Simulationen oft um den Betriebspunkt linearisiert.' }
+    ],
+    /* Mehrfachauswahl: Aufzählungen aus der Vorlesung */
+    multi: [
+      { topic: 'ursachen', q: 'Welche Schritte beim Aufstellen von Bewegungsgleichungen können Nichtlinearitäten erzeugen?', right: ['Geometrische / kinematische Beziehungen', 'Anwendung physikalischer / mathematischer Prinzipe', 'Kennlinien / Kennfelder'], wrong: ['Wahl der Anfangsbedingungen', 'Umrechnen der Einheiten', 'Numerische Integration mit kleinem Zeitschritt'] },
+      { topic: 'ursachen', q: 'Welche Quellen von Nichtlinearitäten sind laut Vorlesung die <b>häufigsten</b>?', right: ['Geometrische / kinematische Beziehungen', 'Kennlinien / Kennfelder'], wrong: ['Physikalische / mathematische Prinzipe', 'Große Massen', 'Äußere Kräfte $F(t)$'] },
+      { topic: 'superposition', q: 'Wo wird bei der Lösung des linearen EMS die Linearität ausgenutzt?', right: ['Zerlegung $x = x_h + x_p$', 'Ausklammern von $Ce^{\\lambda t}$', 'Partikuläre Lösung aufteilen und addieren', 'Integrationskonstanten je Anfangsbedingung getrennt bestimmen'], wrong: ['Beim Ablesen der Masse', 'Beim Einsetzen von $g = 9{,}81$ m/s²', 'Beim Zeichnen der Feder'] },
+      { topic: 'ems', q: 'Was gehört zum linearen Einmassenschwinger?', right: ['Masse $m$', 'Feder mit Steifigkeit $c$', 'Dämpfer mit Konstante $b$'], wrong: ['Coulombsche Reibung mit Haftkraft', 'Lagerspiel', 'Progressive Feder'] },
+      { topic: 'linearitaet', q: 'Welche Eigenschaften muss ein linearer Operator haben?', right: ['Homogenität $Q(\\alpha q) = \\alpha Q(q)$', 'Additivität $Q(q_1+q_2) = Q(q_1)+Q(q_2)$'], wrong: ['Stetige Differenzierbarkeit', 'Periodizität', 'Monotonie'] },
+      { topic: 'kennlinien', q: 'Welche Kennlinien sind nichtlinear?', right: ['Progressive Feder $F = kx(1 + ax^2)$', 'Feder mit Lagerspiel', 'Öldämpfer mit Bohrungen', 'Coulombsche Reibung'], wrong: ['Viskoser Dämpfer $F = b\\dot x$', 'Feder $F = c\\,x$'] },
+      { topic: 'kennlinien', q: 'Welche Kennlinien sind <b>nicht stetig differenzierbar</b>?', right: ['Feder mit Lagerspiel', '"Stetig gemachte" Coulomblinie', 'Coulombsche Reibung mit Sprung bei $v = 0$'], wrong: ['arctan Approximation der Reibung', 'Lineare Feder', 'Progressive Feder $kx(1 + ax^2)$'] },
+      { topic: 'normalform', q: 'Was kann man aus der Normalform $\\ddot x + 2D\\omega\\dot x + \\omega^2 x = \\dots$ direkt ablesen?', right: ['Eigenkreisfrequenz $\\omega$', 'Dämpfungsmaß $D$'], wrong: ['Amplitude der Schwingung', 'Anfangsauslenkung $x_0$', 'Phasenwinkel'] },
+      { topic: 'zustandsraum', q: 'Welche Terme machen eine Bewegungsgleichung <b>nichtlinear</b>?', right: ['$x^3$', '$\\sin x$', '$x\\,\\dot x$', '$\\dot x\\,|\\dot x|$'], wrong: ['$t^2\\,\\ddot x$', '$\\cos(t)\\,x$', '$F(t)$ auf der rechten Seite'] }
     ],
     statements: [
       { topic: 'linearitaet', text: 'Ein Operator ist linear, wenn er homogen und additiv ist.', correct: true },
-      { topic: 'linearitaet', text: 'Q(q) = q + 5 ist ein linearer Operator.', correct: false, why: 'Affin, nicht linear: Q(2q) = 2q + 5 ≠ 2Q(q) = 2q + 10.' },
-      { topic: 'linearitaet', text: 'Der Operator "zeitlich ableiten" d/dt ist linear.', correct: true },
+      { topic: 'linearitaet', text: '$Q(q) = q + 5$ ist ein linearer Operator.', correct: false, why: 'Affin, nicht linear: $Q(2q) = 2q + 5 \\neq 2Q(q) = 2q + 10$.' },
+      { topic: 'linearitaet', text: 'Der Operator "zeitlich ableiten" $\\frac{d}{dt}$ ist linear.', correct: true },
       { topic: 'superposition', text: 'Das Superpositionsprinzip gilt auch für nichtlineare Systeme, solange die Amplituden klein sind.', correct: false, why: 'Superposition gilt exakt nur für lineare Systeme. Für kleine Amplituden kann man höchstens linearisieren.' },
       { topic: 'superposition', text: 'Bei linearen Systemen können die Integrationskonstanten für verschiedene Anfangsbedingungen getrennt berechnet und addiert werden.', correct: true },
-      { topic: 'superposition', text: 'Die Zerlegung x(t) = x_h(t) + x_p(t) ist nur wegen der Linearität der DGL möglich.', correct: true },
-      { topic: 'zustandsraum', text: 'Ein System ẋ = C(t)·x + p(t) ist linear, auch wenn C von der Zeit abhängt.', correct: true },
-      { topic: 'zustandsraum', text: 'Ein System ẋ = C(x)·x ist linear, weil es die Form Matrix mal Zustand hat.', correct: false, why: 'Hängt C vom Zustand x ab, ist das System nichtlinear (Bedingung C ≠ C(x)).' },
+      { topic: 'superposition', text: 'Die Zerlegung $x(t) = x_h(t) + x_p(t)$ ist nur wegen der Linearität der DGL möglich.', correct: true },
+      { topic: 'zustandsraum', text: 'Ein System $\\dot{\\mathbf x} = \\mathbf C(t)\\mathbf x + \\mathbf p(t)$ ist linear, auch wenn $\\mathbf C$ von der Zeit abhängt.', correct: true },
+      { topic: 'zustandsraum', text: 'Ein System $\\dot{\\mathbf x} = \\mathbf C(\\mathbf x)\\,\\mathbf x$ ist linear, weil es die Form Matrix mal Zustand hat.', correct: false, why: 'Hängt $\\mathbf C$ vom Zustand ab, ist das System nichtlinear.' },
       { topic: 'ursachen', text: 'Geometrische Beziehungen und Kennlinien sind die überwiegenden Quellen von Nichtlinearitäten.', correct: true },
       { topic: 'ursachen', text: 'Zwei Federn mit linearer Kennlinie ergeben immer ein lineares System.', correct: false, why: 'Über die Geometrie (Wurzelterm der Federlänge) entsteht eine Nichtlinearität.' },
       { topic: 'kennlinien', text: 'Die Kennlinie mit Lagerspiel ist nicht stetig differenzierbar.', correct: true },
-      { topic: 'kennlinien', text: 'Die Coulombsche Reibkennlinie ist bei v = 0 stetig.', correct: false, why: 'Sie springt bei v = 0, sie ist dort unstetig.' },
+      { topic: 'kennlinien', text: 'Die Coulombsche Reibkennlinie ist bei $v = 0$ stetig.', correct: false, why: 'Sie springt bei $v = 0$, sie ist dort unstetig.' },
       { topic: 'kennlinien', text: 'Die Kraft eines Öldämpfers mit Bohrungen wächst quadratisch mit der Kolbengeschwindigkeit.', correct: true },
       { topic: 'kennlinien', text: 'Bei einer degressiven Feder nimmt die Steifigkeit mit der Auslenkung zu.', correct: false, why: 'Degressiv: Steifigkeit nimmt ab. Progressiv: nimmt zu.' },
-      { topic: 'normalform', text: 'Die Periodendauer ist T = 2π/ω.', correct: true },
-      { topic: 'normalform', text: 'Beim aperiodischen Grenzfall gilt D = 1.', correct: true },
-      { topic: 'loesung', text: 'Für 0 < D < 1 sind die Eigenwerte konjugiert komplex mit negativem Realteil −Dω.', correct: true },
-      { topic: 'loesung', text: 'Die gedämpfte Eigenkreisfrequenz ω_d ist größer als ω.', correct: false, why: 'ω_d = ω√(1 − D²) ≤ ω.' }
+      { topic: 'normalform', text: 'Die Periodendauer ist $T = \\frac{2\\pi}{\\omega}$.', correct: true },
+      { topic: 'normalform', text: 'Beim aperiodischen Grenzfall gilt $D = 1$.', correct: true },
+      { topic: 'loesung', text: 'Für $0 < D < 1$ sind die Eigenwerte konjugiert komplex mit negativem Realteil $-D\\omega$.', correct: true },
+      { topic: 'loesung', text: 'Die gedämpfte Eigenkreisfrequenz $\\omega_d$ ist größer als $\\omega$.', correct: false, why: '$\\omega_d = \\omega\\sqrt{1-D^2} \\le \\omega$.' }
     ],
     mcq: [
-      { topic: 'ursachen', q: 'Welche beiden Quellen von Nichtlinearitäten sind laut Vorlesung die häufigsten?', options: ['Geometrische Beziehungen und Kennlinien', 'Physikalische Prinzipe und Messfehler', 'Masse und Erdbeschleunigung', 'Anfangsbedingungen und Zeitschritt'] },
-      { topic: 'kennlinien', q: 'Welche Reibkennlinie ist stetig, aber nicht stetig differenzierbar?', options: ['Die "stetig gemachte" Coulomblinie', 'Die Coulomb Kennlinie mit Haftkraft', 'Die arctan Approximation', 'Eine rein viskose Kennlinie F = b·v'] },
+      { topic: 'kennlinien', q: 'Welche Reibkennlinie ist stetig, aber nicht stetig differenzierbar?', options: ['Die "stetig gemachte" Coulomblinie', 'Die Coulomb Kennlinie mit Haftkraft', 'Die arctan Approximation', 'Eine rein viskose Kennlinie $F = b\\,v$'] },
       { topic: 'kennlinien', q: 'Wie geht man in der Simulationspraxis oft mit der nichtlinearen Dämpferkennlinie um?', options: ['Linearisierung um den Betriebspunkt', 'Man ignoriert den Dämpfer', 'Man ersetzt sie durch Coulombreibung', 'Man verdoppelt die Masse'] },
-      { topic: 'loesung', q: 'Woraus wird die partikuläre Lösung für eine beliebige Kraft F(t) bestimmt?', options: ['Duhamelintegral (Variation der Konstanten)', 'Charakteristisches Polynom', 'Energieerhaltung', 'Taylorreihe von sin x'] }
+      { topic: 'loesung', q: 'Woraus wird die partikuläre Lösung für eine beliebige Kraft $F(t)$ bestimmt?', options: ['Duhamelintegral (Variation der Konstanten)', 'Charakteristisches Polynom', 'Energieerhaltung', 'Taylorreihe von $\\sin x$'] }
     ]
   },
   /* ===================================================================== */
@@ -105,16 +144,16 @@ SQ.inhalt = [
       { id: 'symmetrie', name: 'Symmetrien und Lösung im Zeitbereich', summary: 'Immer symmetrisch zur x₁ Achse. Zur x₂ Achse nur bei punktsymmetrischer Kennlinie. x₁(t) meist nur numerisch.' }
     ],
     formulas: [
-      { topic: 'phasenportrait', name: 'Lösung ungedämpfter EMS', f: 'x(t) = C·cos(ωt − γ),   ẋ(t) = −ωC·sin(ωt − γ)' },
-      { topic: 'phasenportrait', name: 'Ellipsengleichung', f: 'x²/C² + ẋ²/(C²ω²) = 1' },
-      { topic: 'periodendauer', name: 'Periodendauer (linear)', f: 'T = 2∫₋C^C dx/√(C²ω² − ω²x²) = 2π/ω' },
-      { topic: 'duffing', name: 'Duffing Gleichung', f: 'm·ẍ + c·x·(1 + a·x²) = 0' },
-      { topic: 'energie', name: 'Energiefunktion Duffing', f: 'E = ½m·x₂² + ½c·x₁² + ¼c·a·x₁⁴ = const' },
-      { topic: 'energie', name: 'Potentielle Energie', f: 'E_pot = ∫ f(x₁) dx₁' },
-      { topic: 'konstruktion', name: 'Phasenkurve aus Energie', f: 'x₂ = ±√(2E − 2F(x₁))' },
-      { topic: 'symmetrie', name: 'Periodendauer allgemein', f: 'T = ∮ dξ / (±√(2E − 2F(ξ)))' },
-      { topic: 'konstruktion', name: 'Geschwindigkeitsfeld', f: 'v = (x₂, −f(x₁)),   |v| = √(x₂² + f²(x₁))' },
-      { topic: 'gleichgewicht', name: 'Tellerfeder Modell', f: 'E_pot = c(√(x² + L²) − L₀)² + m·g·x' }
+      { topic: 'phasenportrait', name: 'Lösung ungedämpfter EMS', f: 'x(t) = C·cos(ωt − γ),   ẋ(t) = −ωC·sin(ωt − γ)', tex: 'x(t) = C\\cos(\\omega t-\\gamma),\\quad \\dot x(t) = -\\omega C\\sin(\\omega t-\\gamma)' },
+      { topic: 'phasenportrait', name: 'Ellipsengleichung', f: 'x²/C² + ẋ²/(C²ω²) = 1', tex: '\\frac{x^2}{C^2} + \\frac{\\dot x^2}{C^2\\omega^2} = 1' },
+      { topic: 'periodendauer', name: 'Periodendauer (linear)', f: 'T = 2∫₋C^C dx/√(C²ω² − ω²x²) = 2π/ω', tex: 'T = 2\\int_{-C}^{C}\\frac{dx}{\\sqrt{C^2\\omega^2-\\omega^2x^2}} = \\frac{2\\pi}{\\omega}' },
+      { topic: 'duffing', name: 'Duffing Gleichung', f: 'm·ẍ + c·x·(1 + a·x²) = 0', tex: 'm\\ddot x + c\\,x\\,(1 + a\\,x^2) = 0' },
+      { topic: 'energie', name: 'Energiefunktion Duffing', f: 'E = ½m·x₂² + ½c·x₁² + ¼c·a·x₁⁴ = const', tex: 'E = \\tfrac12 m x_2^2 + \\tfrac12 c x_1^2 + \\tfrac14 c a x_1^4 = \\text{const}' },
+      { topic: 'energie', name: 'Potentielle Energie', f: 'E_pot = ∫ f(x₁) dx₁', tex: 'E_{pot} = \\int f(x_1)\\,dx_1' },
+      { topic: 'konstruktion', name: 'Phasenkurve aus Energie', f: 'x₂ = ±√(2E − 2F(x₁))', tex: 'x_2 = \\pm\\sqrt{2E - 2F(x_1)}' },
+      { topic: 'symmetrie', name: 'Periodendauer allgemein', f: 'T = ∮ dξ / (±√(2E − 2F(ξ)))', tex: 'T = \\oint \\frac{d\\xi}{\\pm\\sqrt{2E-2F(\\xi)}}' },
+      { topic: 'konstruktion', name: 'Geschwindigkeitsfeld', f: 'v = (x₂, −f(x₁)),   |v| = √(x₂² + f²(x₁))', tex: '\\mathbf v = \\begin{pmatrix}x_2\\\\ -f(x_1)\\end{pmatrix},\\quad |\\mathbf v| = \\sqrt{x_2^2 + f^2(x_1)}' },
+      { topic: 'gleichgewicht', name: 'Tellerfeder Modell', f: 'E_pot = c(√(x² + L²) − L₀)² + m·g·x', tex: 'E_{pot} = c\\left(\\sqrt{x^2+L^2}-L_0\\right)^2 + m g x' }
     ],
     cards: [
       { topic: 'phasenportrait', front: 'Was ist ein Phasenportrait?', back: 'Darstellung der Geschwindigkeit ẋ über dem Ort x (Zustandsraum). Die Zeit ist nur Kurvenparameter.' },
@@ -159,15 +198,15 @@ SQ.inhalt = [
       { id: 'phasenkurven', name: 'Berechnung von Phasenkurven', summary: 'dx₂/dx₁ = f₂/f₁ = g(x₁, x₂) ergibt eine DGL für die Phasenkurve.' }
     ],
     formulas: [
-      { topic: 'volterra', name: 'Volterra-Lotka', f: 'ẋ₁ = αx₁ − βx₁x₂,   ẋ₂ = −γx₂ + δx₁x₂' },
-      { topic: 'ggw_vl', name: 'Gleichgewichte VL', f: 'x_G1 = (0, 0),   x_G2 = (γ/δ, α/β)' },
-      { topic: 'ggw_vl', name: 'Betrag Geschwindigkeitsfeld', f: '|v| = √(f₁² + f₂² + … + fₙ²)', note: 'regulär wenn |v| > 0' },
-      { topic: 'sirs', name: 'SIRS Gleichungen', f: 'Ṡ = −αSI/N + γR,   İ = αSI/N − βI,   Ṙ = βI − γR' },
-      { topic: 'sirs', name: 'SIRS Gleichgewicht', f: 'S_G = (β/α)N,   I_G = Nγ(α − β)/(α(β + γ)),   R_G = Nβ(α − β)/(α(β + γ))' },
-      { topic: 'phasenkurven', name: 'Phasenkurven DGL', f: 'dx₂/dx₁ = f₂(x₁, x₂)/f₁(x₁, x₂)' },
-      { topic: 'phasenkurven', name: 'Ungebundene Masse', f: 'm·ẍ = 0  →  x₂ = C' },
-      { topic: 'phasenkurven', name: 'Gedämpfte Masse', f: 'm·ẍ + b·ẋ = 0  →  x₂ = −(b/m)x₁ + C' },
-      { topic: 'phasenkurven', name: 'Ungedämpfter EMS', f: 'x₂² + ω²x₁² = C²' }
+      { topic: 'volterra', name: 'Volterra-Lotka', f: 'ẋ₁ = αx₁ − βx₁x₂,   ẋ₂ = −γx₂ + δx₁x₂', tex: '\\dot x_1 = \\alpha x_1 - \\beta x_1 x_2,\\quad \\dot x_2 = -\\gamma x_2 + \\delta x_1 x_2' },
+      { topic: 'ggw_vl', name: 'Gleichgewichte VL', f: 'x_G1 = (0, 0),   x_G2 = (γ/δ, α/β)', tex: '\\mathbf x_{G1} = (0,0),\\quad \\mathbf x_{G2} = \\left(\\frac{\\gamma}{\\delta}, \\frac{\\alpha}{\\beta}\\right)' },
+      { topic: 'ggw_vl', name: 'Betrag Geschwindigkeitsfeld', f: '|v| = √(f₁² + f₂² + … + fₙ²)', tex: '|\\mathbf v| = \\sqrt{f_1^2 + f_2^2 + \\dots + f_n^2}', note: 'regulär wenn |v| > 0' },
+      { topic: 'sirs', name: 'SIRS Gleichungen', f: 'Ṡ = −αSI/N + γR,   İ = αSI/N − βI,   Ṙ = βI − γR', tex: '\\dot S = -\\alpha\\frac{S}{N}I + \\gamma R,\\quad \\dot I = \\alpha\\frac{S}{N}I - \\beta I,\\quad \\dot R = \\beta I - \\gamma R' },
+      { topic: 'sirs', name: 'SIRS Gleichgewicht', f: 'S_G = (β/α)N,   I_G = Nγ(α − β)/(α(β + γ)),   R_G = Nβ(α − β)/(α(β + γ))', tex: 'S_G = \\frac{\\beta}{\\alpha}N,\\quad I_G = \\frac{N\\gamma(\\alpha-\\beta)}{\\alpha(\\beta+\\gamma)},\\quad R_G = \\frac{N\\beta(\\alpha-\\beta)}{\\alpha(\\beta+\\gamma)}' },
+      { topic: 'phasenkurven', name: 'Phasenkurven DGL', f: 'dx₂/dx₁ = f₂(x₁, x₂)/f₁(x₁, x₂)', tex: '\\frac{dx_2}{dx_1} = \\frac{f_2(x_1,x_2)}{f_1(x_1,x_2)}' },
+      { topic: 'phasenkurven', name: 'Ungebundene Masse', f: 'm·ẍ = 0  →  x₂ = C', tex: 'm\\ddot x = 0 \\;\\Rightarrow\\; x_2 = C' },
+      { topic: 'phasenkurven', name: 'Gedämpfte Masse', f: 'm·ẍ + b·ẋ = 0  →  x₂ = −(b/m)x₁ + C', tex: 'm\\ddot x + b\\dot x = 0 \\;\\Rightarrow\\; x_2 = -\\frac{b}{m}x_1 + C' },
+      { topic: 'phasenkurven', name: 'Ungedämpfter EMS', f: 'x₂² + ω²x₁² = C²', tex: 'x_2^2 + \\omega^2 x_1^2 = C^2' }
     ],
     cards: [
       { topic: 'volterra', front: 'Wie lauten die Volterra-Lotka-Gleichungen und was bedeuten die Terme?', back: 'Ḃ = <b>αB</b> (Vermehrung) − <b>βRB</b> (Dezimierung durch Räuber)<br>Ṙ = <b>δBR</b> (Futtervorrat) − <b>γR</b> (natürliches Aussterben)' },
@@ -204,14 +243,14 @@ SQ.inhalt = [
       { id: 'beispiele4', name: 'Beispiele', summary: 'EMS mit nichtlinearen Kennlinien (3 Gleichgewichte), Volterra-Lotka (Sattel und Zentrum), SIRS, Bremsenquietschen.' }
     ],
     formulas: [
-      { topic: 'linearisierung', name: 'Störkoordinate', f: 'ξ = x − x_G' },
-      { topic: 'linearisierung', name: 'Taylor Linearisierung', f: 'f(x) ≈ f(x_G) + (∂f/∂x)|x_G·(x − x_G),   f(x_G) = 0' },
-      { topic: 'jacobi', name: 'Linearisiertes System', f: 'ξ̇ = J(x_G)·ξ' },
-      { topic: 'eigenwerte', name: 'Eigenwertproblem', f: 'det(J(x_G) − λE) = 0' },
-      { topic: 'eigenwerte', name: '2×2 Fall', f: 'λ² − sp(J)·λ + det(J) = 0' },
-      { topic: 'beispiele4', name: 'Gedämpfter EMS', f: 'J = [[0, 1], [−ω², −2Dω]],   λ = −Dω ± iω√(1 − D²)' },
-      { topic: 'beispiele4', name: 'Volterra-Lotka Jacobi', f: 'J = [[α − βx₂, −βx₁], [δx₂, −γ + δx₁]]' },
-      { topic: 'beispiele4', name: 'VL Eigenwerte', f: '(0,0): λ = α, −γ (instabil);   (γ/δ, α/β): λ = ±i√(αγ) (grenzstabil)' }
+      { topic: 'linearisierung', name: 'Störkoordinate', f: 'ξ = x − x_G', tex: '\\boldsymbol\\xi = \\mathbf x - \\mathbf x_G' },
+      { topic: 'linearisierung', name: 'Taylor Linearisierung', f: 'f(x) ≈ f(x_G) + (∂f/∂x)|x_G·(x − x_G),   f(x_G) = 0', tex: '\\mathbf f(\\mathbf x) \\approx \\mathbf f(\\mathbf x_G) + \\left.\\frac{\\partial \\mathbf f}{\\partial \\mathbf x}\\right|_{\\mathbf x_G}(\\mathbf x - \\mathbf x_G),\\quad \\mathbf f(\\mathbf x_G) = 0' },
+      { topic: 'jacobi', name: 'Linearisiertes System', f: 'ξ̇ = J(x_G)·ξ', tex: '\\dot{\\boldsymbol\\xi} = \\mathbf J(\\mathbf x_G)\\,\\boldsymbol\\xi' },
+      { topic: 'eigenwerte', name: 'Eigenwertproblem', f: 'det(J(x_G) − λE) = 0', tex: '\\det\\left(\\mathbf J(\\mathbf x_G) - \\lambda\\mathbf E\\right) = 0' },
+      { topic: 'eigenwerte', name: '2×2 Fall', f: 'λ² − sp(J)·λ + det(J) = 0', tex: '\\lambda^2 - \\operatorname{sp}(\\mathbf J)\\,\\lambda + \\det(\\mathbf J) = 0' },
+      { topic: 'beispiele4', name: 'Gedämpfter EMS', f: 'J = [[0, 1], [−ω², −2Dω]],   λ = −Dω ± iω√(1 − D²)', tex: '\\mathbf J = \\begin{pmatrix}0 & 1\\\\ -\\omega^2 & -2D\\omega\\end{pmatrix},\\quad \\lambda = -D\\omega \\pm i\\omega\\sqrt{1-D^2}' },
+      { topic: 'beispiele4', name: 'Volterra-Lotka Jacobi', f: 'J = [[α − βx₂, −βx₁], [δx₂, −γ + δx₁]]', tex: '\\mathbf J = \\begin{pmatrix}\\alpha-\\beta x_2 & -\\beta x_1\\\\ \\delta x_2 & -\\gamma+\\delta x_1\\end{pmatrix}' },
+      { topic: 'beispiele4', name: 'VL Eigenwerte', f: '(0,0): λ = α, −γ (instabil);   (γ/δ, α/β): λ = ±i√(αγ) (grenzstabil)', tex: '(0,0):\\ \\lambda = \\alpha, -\\gamma;\\qquad \\left(\\tfrac{\\gamma}{\\delta},\\tfrac{\\alpha}{\\beta}\\right):\\ \\lambda = \\pm i\\sqrt{\\alpha\\gamma}' }
     ],
     cards: [
       { topic: 'linearisierung', front: 'Wie linearisiert man ein nichtlineares System um einen Gleichgewichtspunkt?', back: 'ξ = x − x_G einführen, f(x) als Taylorreihe um x_G entwickeln und alle Glieder ab 2. Ordnung vernachlässigen. Wegen f(x_G) = 0 bleibt <b>ξ̇ = J(x_G)·ξ</b>.' },
@@ -245,15 +284,15 @@ SQ.inhalt = [
       { id: 'pendel_fourier', name: 'Pendel mit Fourier-Approximation', summary: 'ω² = α − ¾βA₁², also T wächst mit der Amplitude.' }
     ],
     formulas: [
-      { topic: 'pendel', name: 'Pendelgleichung', f: 'Θ_A·φ̈ + M̄·sin φ = 0' },
-      { topic: 'pendel', name: 'Taylorreihe Sinus', f: 'sin φ ≈ φ − φ³/6 + φ⁵/120 − …' },
-      { topic: 'pendel', name: 'Linearisiert', f: 'ω² = M̄/Θ_A,   T = 2π√(Θ_A/M̄)' },
-      { topic: 'fourier', name: 'Fourier Ansatz', f: 'x̃(τ) = A₀ + Σₙ (Aₙcos nτ + Bₙsin nτ),   τ = ωt' },
-      { topic: 'fourier', name: 'Zeittransformation', f: 'ẋ = ω·x′,   ẍ = ω²·x″' },
-      { topic: 'fourier', name: 'Residuum', f: 'R(τ) = ω²x̃″ + h(x̃, ωx̃′)' },
-      { topic: 'fourier', name: 'Koeffizienten', f: 'a₀ = 1/(2π)∫R dτ,   aₙ = 1/π∫R cos nτ dτ,   bₙ = 1/π∫R sin nτ dτ' },
-      { topic: 'fourier', name: 'Hilfsformeln', f: 'cos²τ = ½(1 + cos 2τ),   cos³τ = ¼(3cos τ + cos 3τ),   sin³τ = ¼(3sin τ − sin 3τ)' },
-      { topic: 'pendel_fourier', name: 'Pendel Näherung', f: 'ω² = α − ¾βA₁² = (M̄/Θ_A)(1 − A₁²/8)' }
+      { topic: 'pendel', name: 'Pendelgleichung', f: 'Θ_A·φ̈ + M̄·sin φ = 0', tex: '\\Theta_A\\ddot\\varphi + \\bar M\\sin\\varphi = 0' },
+      { topic: 'pendel', name: 'Taylorreihe Sinus', f: 'sin φ ≈ φ − φ³/6 + φ⁵/120 − …', tex: '\\sin\\varphi \\approx \\varphi - \\frac{\\varphi^3}{6} + \\frac{\\varphi^5}{120} - \\dots' },
+      { topic: 'pendel', name: 'Linearisiert', f: 'ω² = M̄/Θ_A,   T = 2π√(Θ_A/M̄)', tex: '\\omega^2 = \\frac{\\bar M}{\\Theta_A},\\quad T = 2\\pi\\sqrt{\\frac{\\Theta_A}{\\bar M}}' },
+      { topic: 'fourier', name: 'Fourier Ansatz', f: 'x̃(τ) = A₀ + Σₙ (Aₙcos nτ + Bₙsin nτ),   τ = ωt', tex: '\\tilde x(\\tau) = A_0 + \\sum_{n=1}^{N}\\left(A_n\\cos n\\tau + B_n\\sin n\\tau\\right),\\quad \\tau = \\omega t' },
+      { topic: 'fourier', name: 'Zeittransformation', f: 'ẋ = ω·x′,   ẍ = ω²·x″', tex: '\\dot x = \\omega x\\\',\\quad \\ddot x = \\omega^2 x\\\'\\\'' },
+      { topic: 'fourier', name: 'Residuum', f: 'R(τ) = ω²x̃″ + h(x̃, ωx̃′)', tex: 'R(\\tau) = \\omega^2\\tilde x\\\'\\\' + h(\\tilde x, \\omega\\tilde x\\\')' },
+      { topic: 'fourier', name: 'Koeffizienten', f: 'a₀ = 1/(2π)∫R dτ,   aₙ = 1/π∫R cos nτ dτ,   bₙ = 1/π∫R sin nτ dτ', tex: 'a_0 = \\frac{1}{2\\pi}\\int_0^{2\\pi}R\\,d\\tau,\\quad a_n = \\frac1\\pi\\int_0^{2\\pi}R\\cos n\\tau\\,d\\tau,\\quad b_n = \\frac1\\pi\\int_0^{2\\pi}R\\sin n\\tau\\,d\\tau' },
+      { topic: 'fourier', name: 'Hilfsformeln', f: 'cos²τ = ½(1 + cos 2τ),   cos³τ = ¼(3cos τ + cos 3τ),   sin³τ = ¼(3sin τ − sin 3τ)', tex: '\\cos^2\\tau = \\tfrac12(1+\\cos 2\\tau),\\quad \\cos^3\\tau = \\tfrac14(3\\cos\\tau + \\cos 3\\tau)' },
+      { topic: 'pendel_fourier', name: 'Pendel Näherung', f: 'ω² = α − ¾βA₁² = (M̄/Θ_A)(1 − A₁²/8)', tex: '\\omega^2 = \\alpha - \\tfrac34\\beta A_1^2 = \\frac{\\bar M}{\\Theta_A}\\left(1 - \\frac{A_1^2}{8}\\right)' }
     ],
     cards: [
       { topic: 'pendel', front: 'Wie lautet die linearisierte Pendelgleichung und ihre Periodendauer?', back: 'sin φ ≈ φ: φ̈ + (M̄/Θ_A)·φ = 0, ω² = M̄/Θ_A, <b>T = 2π√(Θ_A/M̄)</b>. Im Beispiel T = 1,968 s.' },
@@ -285,11 +324,11 @@ SQ.inhalt = [
       { id: 'gz_stab', name: 'Stabilität von Grenzzykeln', summary: 'Mehrere Grenzzykel möglich, stabile und instabile wechseln sich ab.' }
     ],
     formulas: [
-      { topic: 'stab_ems', name: 'EMS Eigenwerte', f: 'ẍ + 2Dẋ + x = 0  →  λ = −D ± √(D² − 1)' },
-      { topic: 'rayleigh', name: 'Rayleigh DGL', f: 'ẍ − 2D(1 − a²ẋ²)ẋ + x = 0' },
-      { topic: 'grenzzykel', name: 'Amplitude Grenzzykel', f: 'x = A cos τ,   ω = 1,   A = 2/(√3·a)' },
-      { topic: 'gz_stab', name: 'Mehrere Grenzzykel', f: 'ẍ − ε(1 − ax² + bx⁴ − cx⁶)ẋ + x = 0' },
-      { topic: 'gz_stab', name: 'Amplitudenbedingung', f: '0 = A₁(1 − aA₁²/4 + bA₁⁴/8 − 5cA₁⁶/64)' }
+      { topic: 'stab_ems', name: 'EMS Eigenwerte', f: 'ẍ + 2Dẋ + x = 0  →  λ = −D ± √(D² − 1)', tex: '\\ddot x + 2D\\dot x + x = 0 \\;\\Rightarrow\\; \\lambda = -D \\pm \\sqrt{D^2-1}' },
+      { topic: 'rayleigh', name: 'Rayleigh DGL', f: 'ẍ − 2D(1 − a²ẋ²)ẋ + x = 0', tex: '\\ddot x - 2D\\left(1 - a^2\\dot x^2\\right)\\dot x + x = 0' },
+      { topic: 'grenzzykel', name: 'Amplitude Grenzzykel', f: 'x = A cos τ,   ω = 1,   A = 2/(√3·a)', tex: 'x = A\\cos\\tau,\\quad \\omega = 1,\\quad A = \\frac{2}{\\sqrt3\\,a}' },
+      { topic: 'gz_stab', name: 'Mehrere Grenzzykel', f: 'ẍ − ε(1 − ax² + bx⁴ − cx⁶)ẋ + x = 0', tex: '\\ddot x - \\varepsilon\\left(1 - a x^2 + b x^4 - c x^6\\right)\\dot x + x = 0' },
+      { topic: 'gz_stab', name: 'Amplitudenbedingung', f: '0 = A₁(1 − aA₁²/4 + bA₁⁴/8 − 5cA₁⁶/64)', tex: '0 = A_1\\left(1 - \\frac{aA_1^2}{4} + \\frac{bA_1^4}{8} - \\frac{5cA_1^6}{64}\\right)' }
     ],
     cards: [
       { topic: 'grenzzykel', front: 'Was ist ein Grenzzykel?', back: 'Eine <b>isolierte periodische Lösung</b> (geschlossene Kurve im Phasenportrait), bei der sich über eine Periode Energieaufnahme und Energieabgabe ausgleichen. Gibt es nur bei nichtlinearen Systemen.' },
@@ -322,12 +361,12 @@ SQ.inhalt = [
       { id: 'hamabe', name: 'Modenkopplung (Hamabe)', summary: 'Reibung koppelt zwei Moden. Ab μ > 0,4525 komplexe Eigenwerte mit positivem Realteil.' }
     ],
     formulas: [
-      { topic: 'reibschwinger', name: 'Gleiten', f: 'm·ẍ + c·x + R_G·sign(ẋ − v) = 0' },
-      { topic: 'stickslip', name: 'Phasenkurven (ẋ < v)', f: '(x₂/ω)² + (x₁ − R_G/c)² = C₁' },
-      { topic: 'stickslip', name: 'Phasenkurven (ẋ > v)', f: '(x₂/ω)² + (x₁ + R_G/c)² = C₂' },
-      { topic: 'fallend', name: 'Jacobi fallende Kennlinie', f: 'J = [[0, 1], [−c/m, A]],   A = −b/m − (1/m)·∂R/∂x₂' },
-      { topic: 'fallend', name: 'Eigenwerte', f: 'λ = A/2 ± √(A²/4 − c/m)' },
-      { topic: 'hamabe', name: 'Hamabe Beispiel', f: 'λ² = −41/2 ± √(45,25 − 100μ)  (in 1/s²)' }
+      { topic: 'reibschwinger', name: 'Gleiten', f: 'm·ẍ + c·x + R_G·sign(ẋ − v) = 0', tex: 'm\\ddot x + c\\,x + R_G\\,\\operatorname{sign}(\\dot x - v) = 0' },
+      { topic: 'stickslip', name: 'Phasenkurven (ẋ < v)', f: '(x₂/ω)² + (x₁ − R_G/c)² = C₁', tex: '\\left(\\frac{x_2}{\\omega}\\right)^2 + \\left(x_1 - \\frac{R_G}{c}\\right)^2 = C_1' },
+      { topic: 'stickslip', name: 'Phasenkurven (ẋ > v)', f: '(x₂/ω)² + (x₁ + R_G/c)² = C₂', tex: '\\left(\\frac{x_2}{\\omega}\\right)^2 + \\left(x_1 + \\frac{R_G}{c}\\right)^2 = C_2' },
+      { topic: 'fallend', name: 'Jacobi fallende Kennlinie', f: 'J = [[0, 1], [−c/m, A]],   A = −b/m − (1/m)·∂R/∂x₂', tex: '\\mathbf J = \\begin{pmatrix}0 & 1\\\\ -\\frac{c}{m} & A\\end{pmatrix},\\quad A = -\\frac{b}{m} - \\frac1m\\left.\\frac{\\partial R}{\\partial x_2}\\right|_{v_{rel}=-v}' },
+      { topic: 'fallend', name: 'Eigenwerte', f: 'λ = A/2 ± √(A²/4 − c/m)', tex: '\\lambda_{1,2} = \\frac A2 \\pm \\sqrt{\\frac{A^2}{4} - \\frac cm}' },
+      { topic: 'hamabe', name: 'Hamabe Beispiel', f: 'λ² = −41/2 ± √(45,25 − 100μ)  (in 1/s²)', tex: '\\lambda_{1,2}^2 = -\\frac{41}{2} \\pm \\sqrt{45{,}25 - 100\\mu}\\quad\\left[\\tfrac{1}{s^2}\\right]' }
     ],
     cards: [
       { topic: 'reibschwinger', front: 'Wann haftet der Reibschwinger auf dem Band?', back: 'Wenn die Masse Bandgeschwindigkeit hat (ẋ = v) und die Federkraft die Haftkraft nicht überschreitet: <b>|c·x| < H</b>.' },
@@ -357,14 +396,14 @@ SQ.inhalt = [
       { id: 'elimination', name: 'Eliminierung des Dämpfungsterms', summary: 'x = y·exp(−½∫p₁dτ) führt auf ÿ + (p₂ − ½ṗ₁ − ¼p₁²)y = 0.' }
     ],
     formulas: [
-      { topic: 'hill_mathieu', name: 'Hillsche DGL', f: 'ÿ + (λ + Φ(t))·y = 0,   Φ(t + T) = Φ(t)' },
-      { topic: 'hill_mathieu', name: 'Mathieusche DGL', f: 'ẍ + (λ + γ·cos t)·x = 0' },
-      { topic: 'stabkarte', name: 'Näherung Stabilitätsgrenzen', f: 'λ = −½γ²,   ¼ ± γ/2,   1 − γ²/12,   1 + 5γ²/12' },
-      { topic: 'beispiele8', name: 'Zwangserregtes Pendel', f: 'φ̈ + (1/l)(g − a₀Ω²sin α·cos Ωt)φ = −(a₀Ω²/l)cos α·cos Ωt' },
-      { topic: 'beispiele8', name: 'Van der Pol', f: 'ẍ − δ(1 − x²)ẋ + x = 0  →  x ≈ 2cos t' },
-      { topic: 'beispiele8', name: 'Störung des Grenzzykels', f: 'ü + δ(1 + 2cos 2t)u̇ + (1 − 4δ sin 2t)u = 0' },
-      { topic: 'elimination', name: 'Transformation', f: 'x(t) = y(t)·exp(−½∫₀ᵗ p₁(τ)dτ)' },
-      { topic: 'elimination', name: 'Ergebnis', f: 'ÿ + (p₂ − ½ṗ₁ − ¼p₁²)·y = 0' }
+      { topic: 'hill_mathieu', name: 'Hillsche DGL', f: 'ÿ + (λ + Φ(t))·y = 0,   Φ(t + T) = Φ(t)', tex: '\\ddot y + \\left(\\lambda + \\Phi(t)\\right)y = 0,\\quad \\Phi(t+T) = \\Phi(t)' },
+      { topic: 'hill_mathieu', name: 'Mathieusche DGL', f: 'ẍ + (λ + γ·cos t)·x = 0', tex: '\\ddot x + \\left(\\lambda + \\gamma\\cos t\\right)x = 0' },
+      { topic: 'stabkarte', name: 'Näherung Stabilitätsgrenzen', f: 'λ = −½γ²,   ¼ ± γ/2,   1 − γ²/12,   1 + 5γ²/12', tex: '\\lambda = -\\tfrac12\\gamma^2,\\quad \\tfrac14 \\pm \\tfrac{\\gamma}{2},\\quad 1 - \\tfrac{\\gamma^2}{12},\\quad 1 + \\tfrac{5\\gamma^2}{12}' },
+      { topic: 'beispiele8', name: 'Zwangserregtes Pendel', f: 'φ̈ + (1/l)(g − a₀Ω²sin α·cos Ωt)φ = −(a₀Ω²/l)cos α·cos Ωt', tex: '\\ddot\\varphi + \\frac1l\\left(g - a_0\\Omega^2\\sin\\alpha\\cos\\Omega t\\right)\\varphi = -\\frac{a_0\\Omega^2}{l}\\cos\\alpha\\cos\\Omega t' },
+      { topic: 'beispiele8', name: 'Van der Pol', f: 'ẍ − δ(1 − x²)ẋ + x = 0  →  x ≈ 2cos t', tex: '\\ddot x - \\delta(1 - x^2)\\dot x + x = 0 \\;\\Rightarrow\\; x \\approx 2\\cos t' },
+      { topic: 'beispiele8', name: 'Störung des Grenzzykels', f: 'ü + δ(1 + 2cos 2t)u̇ + (1 − 4δ sin 2t)u = 0', tex: '\\ddot u + \\delta(1 + 2\\cos 2t)\\dot u + (1 - 4\\delta\\sin 2t)u = 0' },
+      { topic: 'elimination', name: 'Transformation', f: 'x(t) = y(t)·exp(−½∫₀ᵗ p₁(τ)dτ)', tex: 'x(t) = y(t)\\exp\\left(-\\tfrac12\\int_0^t p_1(\\tau)\\,d\\tau\\right)' },
+      { topic: 'elimination', name: 'Ergebnis', f: 'ÿ + (p₂ − ½ṗ₁ − ¼p₁²)·y = 0', tex: '\\ddot y + \\left(p_2 - \\tfrac12\\dot p_1 - \\tfrac14 p_1^2\\right)y = 0' }
     ],
     cards: [
       { topic: 'hill_mathieu', front: 'Was unterscheidet Hillsche und Mathieusche DGL?', back: 'Beide: ÿ + (λ + Φ(t))y = 0. <b>Hill</b>: Φ beliebig periodisch. <b>Mathieu</b>: Φ harmonisch, Φ₀cos Ωt.' },

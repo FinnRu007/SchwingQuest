@@ -129,3 +129,36 @@ window.SQ = window.SQ || {};
     node.classList.remove('shake'); void node.offsetWidth; node.classList.add('shake');
   };
 })(window.SQ);
+
+/* Formeln mit KaTeX: Text zwischen $...$ (inline) oder $$...$$ (abgesetzt) wird automatisch gesetzt */
+(function (SQ) {
+  const U = SQ.util;
+  const opts = {
+    delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+    throwOnError: false, ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'input', 'canvas']
+  };
+  U.math = function (node) {
+    if (!node || !window.renderMathInElement) return;
+    if (node.nodeType === 1 && node.textContent.indexOf('$') >= 0) window.renderMathInElement(node, opts);
+  };
+  U.tex = function (tex, display) {
+    if (!window.katex) return tex;
+    try { return window.katex.renderToString(tex, { throwOnError: false, displayMode: !!display }); } catch (e) { return tex; }
+  };
+  /* Für Canvas und Klartext: LaTeX grob in lesbaren Text verwandeln */
+  U.plain = (s) => String(s).replace(/\$+/g, '');
+  let pending = new Set(), timer = null;
+  U.mathInit = function () {
+    if (!window.MutationObserver) return;
+    const obs = new MutationObserver((list) => {
+      for (const m of list) for (const n of m.addedNodes) if (n.nodeType === 1 && !(n.closest && n.closest('.katex'))) pending.add(n);
+      if (!timer) timer = requestAnimationFrame(() => {
+        timer = null;
+        const nodes = Array.from(pending); pending = new Set();
+        nodes.forEach((n) => { if (document.body.contains(n)) U.math(n); });
+      });
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+    U.math(document.body);
+  };
+})(window.SQ);

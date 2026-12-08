@@ -7,7 +7,8 @@
     mc: 'Kampf-Quiz', tf: 'Richtig oder Falsch', number: 'Rechen-Angriff', formula: 'Formel-Schmiede',
     graph: 'Graphen-Duell', sim: 'Simulations-Rätsel', card: 'Karteikarte'
   };
-  T.typeIcons = { mc: '⚔️', tf: '⚖️', number: '🧮', formula: '⚒️', graph: '📈', sim: '🔧', card: '🃏' };
+  T.typeIcons = { mc: '⚔️', tf: '⚖️', number: '🧮', formula: '⚒️', graph: '📈', sim: '🔧', card: '🃏', ms: '☑️' };
+  T.typeNames.ms = 'Mehrfachauswahl';
 
   /* Hilfsfunktion: Multiple Choice aus richtiger Antwort und Ablenkern */
   T.makeMc = function (R, o) {
@@ -138,6 +139,8 @@
     return terms.sort().join(' + ');
   }
   T.normalizeFormula = function (tokens) {
+    // Malpunkte sind optional: "ω √(1−D²)" und "ω · √(1−D²)" gelten als gleich
+    tokens = tokens.filter((t) => !/^(·|\*|\\cdot)$/.test(t));
     const sides = []; let cur = [];
     for (const tk of tokens) { if (tk === '=') { sides.push(cur); cur = []; } else cur.push(tk); }
     sides.push(cur);
@@ -158,7 +161,7 @@
       go.disabled = !placed.length;
     };
     const tokens = task.pool.map((txt) => {
-      const node = el('button', { class: 'token', html: txt });
+      const node = el('button', { class: 'token', html: /^[=+−\-/·()]$/.test(txt) ? txt : '$' + txt + '$' });
       const o = { txt, node, used: false };
       node.addEventListener('click', () => {
         if (o.locked) return;
@@ -200,7 +203,7 @@
         if (done) return; done = true;
         const ok = i === task.correctIndex;
         cell.classList.add(ok ? 'right' : 'wrong');
-        cells[task.correctIndex].classList.add('right');
+        cells[task.correctIndex].cell.classList.add('right');
         ctx.onAnswer({ correct: ok, score: ok ? 1 : 0, given: 'ABCD'[i], expected: 'ABCD'[task.correctIndex] });
       });
       grid.appendChild(cell);
@@ -354,11 +357,87 @@
     root.appendChild(el('div', { class: 'task-tools' }, flip, no, yes));
   }
 
-  const RENDER = { mc: renderMc, tf: renderTf, number: renderNumber, formula: renderFormula, graph: renderGraph, sim: renderSim, card: renderCard };
+  /* ---------- Mehrfachauswahl ---------- */
+  function renderMs(root, task, ctx) {
+    header(task, root);
+    root.appendChild(el('div', { class: 'muted small', text: 'Wähle alle richtigen Antworten aus (' + task.options.length + ' Möglichkeiten).' }));
+    const chosen = new Set();
+    const list = el('div', { class: 'ms-list' });
+    const btns = task.options.map((o, i) => {
+      const b = el('button', { class: 'ms-opt', html: '<span class="box"></span><span>' + o.text + '</span>' });
+      b.addEventListener('click', () => { if (chosen.has(i)) chosen.delete(i); else chosen.add(i); b.classList.toggle('on', chosen.has(i)); });
+      list.appendChild(b); return b;
+    });
+    const go = el('button', { class: 'btn primary', text: 'Abgeben' });
+    go.addEventListener('click', () => {
+      go.disabled = true;
+      let right = 0;
+      task.options.forEach((o, i) => {
+        const sel = chosen.has(i), ok = sel === o.correct;
+        if (ok) right++;
+        btns[i].disabled = true;
+        btns[i].classList.add(o.correct ? 'truth' : 'nottruth');
+        if (!ok) btns[i].classList.add('wrong');
+      });
+      const all = right === task.options.length;
+      ctx.onAnswer({ correct: all, score: Math.max(0, (right - (task.options.length - right)) / task.options.length), given: right + ' von ' + task.options.length + ' richtig beurteilt' });
+    });
+    root.appendChild(list);
+    root.appendChild(el('div', { class: 'task-tools' }, go));
+  }
+
+  /* ---------- Hilfe und ausführliche Erklärung ---------- */
+  T.lessonHtml = function (topic) {
+    const C = SQ.content;
+    const ti = C.topicInfo(topic);
+    const w = C.world(ti.world);
+    const lesson = w && w.lessons && w.lessons[topic];
+    const fs = w ? w.formulas.filter((f) => f.topic === topic) : [];
+    let h = '<div class="lesson"><div class="lesson-title">📖 ' + ti.name + '</div>';
+    h += lesson || ('<p>' + (ti.summary || '') + '</p>');
+    if (fs.length && !lesson) h += '<div class="lesson-f">' + fs.map((f) => '<div><span class="muted small">' + f.name + '</span>' + (f.tex ? '$$' + f.tex + '$$' : '<div>' + f.f + '</div>') + '</div>').join('') + '</div>';
+    return h + '</div>';
+  };
+  T.helpHtml = function (task) {
+    return (task.hint ? '<div class="hint"><b>💡 Ansatz:</b> ' + task.hint + '</div>' : '') + T.lessonHtml(task.topic);
+  };
+  /* Rückmeldung nach einer Antwort: kurze Erklärung plus Knopf für mehr */
+  T.feedback = function (task, result, extraHtml) {
+    const cls = result.correct ? 'good' : result.score > 0 ? 'mid' : 'bad';
+    const box = el('div', { class: 'feedback ' + cls },
+      el('div', { class: 'fb-title', html: (result.correct ? '✅ Richtig!' : result.score > 0 ? '🟡 Teilweise richtig' : '❌ Leider falsch') + (extraHtml ? ' <span class="fb-extra">' + extraHtml + '</span>' : '') }),
+      !result.correct && task.type === 'number' && result.expected !== undefined ? el('div', { class: 'fb-line', html: 'Deine Antwort: ' + result.given + ' · Richtig: <b>' + result.expected + '</b>' }) : null,
+      task.explain ? el('div', { class: 'fb-explain', html: '<b>Kurz erklärt:</b> ' + task.explain }) : null);
+    const more = el('div', { class: 'fb-more hidden', html: (task.detail ? '<div class="detail">' + task.detail + '</div>' : '') + T.lessonHtml(task.topic) });
+    const btn = el('button', { class: 'btn small', text: '🔍 Genauer erklären' });
+    btn.addEventListener('click', () => { more.classList.toggle('hidden'); btn.textContent = more.classList.contains('hidden') ? '🔍 Genauer erklären' : 'Weniger anzeigen'; });
+    box.appendChild(el('div', { class: 'fb-tools' }, btn));
+    box.appendChild(more);
+    if (!result.correct) setTimeout(() => { if (task.type !== 'card') btn.classList.add('pulse'); }, 0);
+    return box;
+  };
+
+  const RENDER = { mc: renderMc, tf: renderTf, number: renderNumber, formula: renderFormula, graph: renderGraph, sim: renderSim, card: renderCard, ms: renderMs };
   T.render = function (root, task, ctx) {
     U.clear(root);
     const fn = RENDER[task.type];
     if (!fn) { root.textContent = 'Unbekannter Aufgabentyp ' + task.type; return; }
-    fn(root, task, ctx);
+    let answered = false;
+    let help = null;
+    const inner = Object.assign({}, ctx, { onAnswer: (r) => { if (answered) return; answered = true; if (help) help.remove(); r.helped = !!task.helped; ctx.onAnswer(r); } });
+    fn(root, task, inner);
+    if (ctx.onHelp && task.type !== 'card') {
+      const panel = el('div', { class: 'help-panel hidden' });
+      help = el('button', { class: 'btn small help-btn', html: '💡 Hilfe <span class="muted small">(' + ctx.helpCost + ')</span>' });
+      help.addEventListener('click', () => {
+        if (answered) return;
+        if (!task.helped) { task.helped = true; ctx.onHelp(); }
+        panel.innerHTML = T.helpHtml(task);
+        panel.classList.remove('hidden');
+        help.remove(); help = null;
+      });
+      root.insertBefore(el('div', { class: 'help-row' }, help), root.firstChild.nextSibling);
+      root.insertBefore(panel, root.children[2] || null);
+    }
   };
 })(window.SQ);
