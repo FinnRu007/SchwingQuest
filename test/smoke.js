@@ -51,13 +51,13 @@ const st=SQ.state; for(let i=0;i<50;i++){ const r=SQ.content.pick({world:1,types
 // Levelgenerator
 for(let sd=0; sd<200; sd++){ const L=SQ.adv._generate(1, sd*977+3); const types={}; L.ents.forEach(e=>types[e.type]=(types[e.type]||0)+1);
   if(!types.boss||!types.gate||!types.lever||types.crystal!==3) { errs++; console.log('Level unvollständig', sd, JSON.stringify(types)); }
-  if(L.grid.some(c=>c.length!==17)) { errs++; console.log('Spaltenhöhe falsch'); }
+  if(L.grid.some(c=>c.length!==L.grid[0].length)) { errs++; console.log('Spaltenhöhe falsch'); }
   if(sd===0) console.log('Level 0:', L.cols, 'Spalten', JSON.stringify(types)); }
 // leichte Aufgaben vorhanden
 for(let i=0;i<50;i++){ const r=SQ.content.pick({world:1,types:['mc','tf','graph'],easy:true}); if(!r.tpl.easy){errs++;console.log('nicht leicht',r.tpl.id);} }
 // Erreichbarkeit: Standflächen als Knoten, Sprünge bis 3 Kacheln hoch und 4 weit, Fallen bis 6 weit
 function reach(L){
-  const R=17, SOL=new Set([1,2,3,5,6,7,9]); const g=L.grid, W=g.length;
+  const R=L.grid[0].length, SOL=new Set([1,2,3,5,6,7,9]); const g=L.grid, W=g.length;
   const stand=[]; const key=(x,y)=>x+','+y; const S=new Set();
   for(let x=0;x<W;x++) for(let y=1;y<R;y++) if(SOL.has(g[x][y]) && g[x][y]!==3 && !SOL.has(g[x][y-1]) && !SOL.has(g[x][y-2]||0) && g[x][y-1]!==8){ stand.push([x,y-1]); S.add(key(x,y-1)); }
   // bewegliche Plattformen als Standflächen über ihre ganze Bahn (Brücken offen angenommen, Tore offen)
@@ -71,7 +71,7 @@ function reach(L){
 let unreach=0;
 for(let sd=0; sd<40; sd++){ const L=SQ.adv._generate(1, sd*131+7); const ok=reach(L);
   for(const e of L.ents.filter(e=>e.type==='scroll'||e.type==='crystal'||e.type==='chest')){ const x=Math.floor((e.x+e.w/2)/32), y=Math.floor((e.y+e.h-2)/32); if(!ok(x,y)){ unreach++; if(unreach<6) console.log('nicht erreichbar', sd, e.type, x, y); } }
-  const bx=L.arena.x1-2, by=17-L.arena.h-1; if(!ok(bx,by)){ unreach++; console.log('Arenaende nicht erreichbar', sd); }
+  const bx=L.arena.x1-2, by=L.grid[0].length-L.arena.h-1; if(!ok(bx,by)){ unreach++; console.log('Arenaende nicht erreichbar', sd); }
 }
 errs+=unreach; console.log('Erreichbarkeit geprüft, Probleme:', unreach);
 console.log('Fehler gesamt', errs);
