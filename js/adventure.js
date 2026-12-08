@@ -181,10 +181,11 @@
         coinArc(x0 + 5, h + 5, 3);
       }
     };
-    const spotKinds = R.shuffle(['climb', 'climb', 'island', 'highpath', 'climb', 'tower', 'island', 'climb']);
+    const spotKinds = ['climb'].concat(R.shuffle(['climb', 'island', 'highpath', 'climb', 'tower', 'island', 'climb']));
     let spotI = 0;
     const order = R.shuffle(['enemies', 'enemies', 'enemies', 'gaps', 'gaps', 'gate', 'gate', 'machine', 'forge', 'chest', 'stairs', 'spikes']);
     // Simulations-Hebel nicht zweimal, Rechen-Tore verteilt
+    SPOT[spotKinds[spotI++]]();
     order.forEach((sg, i) => {
       const start = grid.length;
       SEG[sg]();
