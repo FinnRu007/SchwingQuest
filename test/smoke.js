@@ -3,7 +3,7 @@ const root=process.argv[2]||path.join(__dirname,'..');
 const store={};
 const ctx={console,Math,JSON,Date,performance:{now:()=>Date.now()},localStorage:{getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v},document:{addEventListener(){}},navigator:{},addEventListener(){},requestAnimationFrame:()=>0};
 ctx.window=ctx; vm.createContext(ctx);
-for(const f of ['js/util.js','js/state.js','data/inhalt.js','js/plots.js','js/tasks.js','js/content.js','js/skills.js','data/welt1.js','data/welt2.js','data/welt3.js','data/welt4.js','data/welt5.js','data/welt6.js','js/adventure.js'])
+for(const f of ['js/util.js','js/state.js','data/inhalt.js','js/plots.js','js/tasks.js','js/content.js','js/skills.js','data/welt1.js','data/welt2.js','data/welt3.js','data/welt4.js','data/welt5.js','data/welt6.js','data/welt7.js','data/welt8.js','js/adventure.js'])
   vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),ctx,{filename:f});
 const SQ=ctx.SQ; SQ.inhalt.forEach(w=>{ if(!SQ.content.templates.some(t=>t.world===w.id)) SQ.content.registerGeneric(w); });
 const U=SQ.util; let errs=0; const counts={};

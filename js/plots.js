@@ -36,6 +36,13 @@
     return (cross[cross.length - 1] - cross[0]) / (cross.length - 1);
   };
 
+  /* Floquet: Spur der Monodromiematrix über eine Periode. |Spur| > 2 heißt instabil. */
+  P.floquetTrace = function (f, period) {
+    const a = P.integrate(f, [1, 0], 0, period, period / 2000);
+    const b = P.integrate(f, [0, 1], 0, period, period / 2000);
+    return a.y[a.y.length - 1][0] + b.y[b.y.length - 1][1];
+  };
+
   const COLORS = ['#f2c14e', '#5bc0eb', '#ef6f6c', '#9bc53d', '#c792ea'];
   P.colors = COLORS;
 

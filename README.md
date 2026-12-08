@@ -16,6 +16,7 @@ A/D oder Pfeiltasten laufen · Leertaste oder W springen · E benutzen · Esc Pa
 - **Rechen-Tore** öffnen sich nur mit dem richtigen Ergebnis. **Brücken-Maschinen** verlangen ein Simulationsrätsel (Feder, Masse, Dämpfer einstellen).
 - **Formel-Amboss:** Formel aus Bausteinen bauen, jede Formel ist eine Rune mit mehr Boss-Schaden. **Fragenblöcke** und **Truhen** geben Münzen und Heilung.
 - **Lagerfeuer** sind Checkpoints und heilen über Karteikarten.
+- **Golems:** große Aufgaben in 3 bis 4 zusammenhängenden Rechenschritten, jeder richtige Schritt bricht ein Stück ab.
 - **Boss:** In der Arena triffst du den Boss nur über Resonanz-Kristalle, also mit richtigen Antworten, und weichst dabei seinen Wellen aus.
 - **Zufall:** Level und alle Aufgaben werden jedes Mal neu gewürfelt.
 - **Wachstum:** XP, Level, Skillpunkte und ein Talent pro Konzept, das echte Beherrschung des Themas voraussetzt.
@@ -27,7 +28,7 @@ A/D oder Pfeiltasten laufen · Leertaste oder W springen · E benutzen · Esc Pa
 | Datei | Inhalt |
 | --- | --- |
 | `data/inhalt.js` | Inhaltsdatenbank aller 8 Vorlesungen: Themen, Formeln, Karteikarten, Richtig/Falsch-Aussagen, Quizfragen |
-| `data/welt1.js` | Gegner und parametrisierte Aufgaben für Welt 1 |
+| `data/welt1.js` … `data/welt8.js` | Gegner, Boss und parametrisierte Aufgaben je Welt (inkl. Golems = mehrstufige Aufgaben) |
 | `js/util.js` | Zufall (seedbar), Zahlenformat, Eingabe-Parser, DOM |
 | `js/state.js` | Spielstand, XP, Themen-Beherrschung, Leitner-Boxen |
 | `js/content.js` | Aufgaben-Register und Auswahl nach Schwäche |

@@ -224,7 +224,11 @@
     // lineares 2x2 System x' = J x
     lin2: (p) => (t, y) => [p.j11 * y[0] + p.j12 * y[1], p.j21 * y[0] + p.j22 * y[1]],
     // Rayleigh: x'' - 2D(1 - a² x'²) x' + x = 0
-    rayleigh: (p) => (t, y) => [y[1], 2 * p.D * (1 - p.a * p.a * y[1] * y[1]) * y[1] - y[0]]
+    rayleigh: (p) => (t, y) => [y[1], 2 * p.D * (1 - p.a * p.a * y[1] * y[1]) * y[1] - y[0]],
+    // Reibschwinger mit fallender Kennlinie: m x'' + b x' + c x = -R(x' - v)
+    friction: (p) => (t, y) => { const vr = y[1] - p.v; const Rf = p.N * Math.tanh(vr / 0.02) * (p.mc + p.dm * Math.exp(-Math.abs(vr) / p.vs)); return [y[1], (-p.b * y[1] - p.c * y[0] - Rf) / p.m]; },
+    // Mathieu: x'' + (lambda + gamma cos t) x = 0
+    mathieu: (p) => (t, y) => [y[1], -(p.la + p.ga * Math.cos(t)) * y[0]]
   };
   T.models = MODELS;
   function drawSpringScene(cv, x, scale, p) {

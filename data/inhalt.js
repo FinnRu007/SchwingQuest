@@ -501,33 +501,61 @@ SQ.inhalt = [
     world: 'Reibschlucht', icon: '🔥', boss: 'Der Stick-Slip-Drache', bossIcon: '🐉',
     summary: 'Reibschwinger auf laufendem Band mit Coulomb Reibung (Haften/Gleiten, Stick-Slip Grenzzykel), fallende Reibkennlinie mit Jacobi-Analyse, Modenkopplung im Hamabe Modell.',
     topics: [
-      { id: 'reibschwinger', name: 'Reibschwinger Coulomb', summary: 'Gleiten: mẍ + cx + R_G·sign(ẋ − v) = 0. Haften: ẋ = v, solange |c·x| < H.' },
-      { id: 'stickslip', name: 'Stick-Slip Grenzzykel', summary: 'Ellipsen um ±R_G/c, Haftgerade bei x₂ = v. Periodische Bewegung Haften/Gleiten.' },
-      { id: 'fallend', name: 'Fallende Reibkennlinie', summary: 'Instabil, wenn ∂R/∂x₂ < −b: negative Dämpfung durch fallende Kennlinie.' },
-      { id: 'hamabe', name: 'Modenkopplung (Hamabe)', summary: 'Reibung koppelt zwei Moden. Ab μ > 0,4525 komplexe Eigenwerte mit positivem Realteil.' }
+      { id: 'reibschwinger', name: 'Reibschwinger Coulomb', summary: 'Gleiten: $m\\ddot x + c x + R_G\\,\\mathrm{sign}(\\dot x - v) = 0$. Haften: $\\dot x = v$, solange $|c x| < H$.' },
+      { id: 'stickslip', name: 'Stick-Slip Grenzzykel', summary: 'Ellipsen um $\\pm R_G/c$, Haftgerade bei $x_2 = v$. Periodisches Haften und Gleiten.' },
+      { id: 'fallend', name: 'Fallende Reibkennlinie', summary: 'Instabil, wenn $\\partial R/\\partial x_2 < -b$: die fallende Kennlinie wirkt wie negative Dämpfung.' },
+      { id: 'hamabe', name: 'Modenkopplung (Hamabe)', summary: 'Reibung koppelt zwei Moden unsymmetrisch. Ab einem kritischen $\\mu$ komplexe Eigenwerte mit positivem Realteil.' }
     ],
+    nudges: {
+      reibschwinger: 'Ist die Masse schneller oder langsamer als das Band? Danach richtet sich das Vorzeichen der Reibkraft.',
+      stickslip: 'Wo liegt der Mittelpunkt der Ellipse, wenn die Reibkraft konstant ist? Denk an eine verschobene Ruhelage.',
+      fallend: 'Eine Kennlinie, die mit wachsender Geschwindigkeit fällt, wirkt wie eine Dämpfung mit welchem Vorzeichen?',
+      hamabe: 'Wann wird der Ausdruck unter der Wurzel negativ? Dann werden aus reellen $\\lambda^2$ komplexe.'
+    },
+    lessons: {
+      reibschwinger: '<p>Eine Masse an einer Feder liegt auf einem Band, das mit $v$ läuft. Coulomb Reibung mit Gleitkraft $R_G$ und Haftgrenze $H$:</p>$$\\text{Gleiten: } m\\ddot x + c\\,x + R_G\\,\\mathrm{sign}(\\dot x - v) = 0$$' +
+        '<ul><li><b>Haften:</b> $\\dot x = v$, die Masse fährt mit dem Band mit, solange die Federkraft $|c\\,x| < H$ bleibt</li><li>Ist die Masse langsamer als das Band ($\\dot x < v$), zieht die Reibung sie nach vorne: $-R_G\\,\\mathrm{sign}(\\dot x - v) = +R_G$</li><li>Gleichgewicht beim Gleiten: $x_G = R_G/c$</li></ul>' +
+        '<p class="muted">Mit $R_G = \\mu_G m g$, $H = \\mu_H m g$. Vorlesung: $m = 2$, $c = 2$, $R_G = 3$, $H = 6$ → $x_G = 1{,}5$.</p>',
+      stickslip: '<p>Beim Gleiten ist die Reibkraft konstant, die Bewegung ist eine verschobene harmonische Schwingung:</p>$$\\left(\\frac{x_2}{\\omega}\\right)^2 + \\left(x_1 \\mp \\frac{R_G}{c}\\right)^2 = C$$' +
+        '<ul><li>Für $\\dot x < v$: Ellipsen um $(+R_G/c, 0)$</li><li>Für $\\dot x > v$: Ellipsen um $(-R_G/c, 0)$</li><li>Auf der Geraden $x_2 = v$ wechselt die DGL (Schalter), dort kann die Masse haften</li></ul>' +
+        '<p><b>Stick-Slip:</b> Die Masse haftet und wird mitgenommen, bis $c\\,x = H$, dann reißt sie los, gleitet auf einer Ellipse zurück und haftet wieder. Das ist ein <b>Grenzzykel</b> (Knarren einer Tür, Quietschen).</p>',
+      fallend: '<p>Hängt die Reibkraft von der Relativgeschwindigkeit ab, $R(v_{rel})$ mit $v_{rel} = \\dot x - v$, wird um das Gleichgewicht linearisiert:</p>$$\\mathbf J = \\begin{pmatrix}0 & 1\\\\ -\\frac{c}{m} & A\\end{pmatrix},\\quad A = -\\frac{b}{m} - \\frac{1}{m}\\left.\\frac{\\partial R}{\\partial x_2}\\right|_{v_{rel} = -v}$$' +
+        '<p>Eigenwerte $\\lambda = \\frac{A}{2} \\pm \\sqrt{\\frac{A^2}{4} - \\frac{c}{m}}$. Positiver Realteil, wenn $A > 0$, also wenn</p>$$\\left.\\frac{\\partial R}{\\partial x_2}\\right| < -b$$' +
+        '<p>Eine <b>fallende Kennlinie</b> wirkt wie negative Dämpfung. Ist sie steiler als die Dämpfung $b$ ausgleichen kann, klingt die Schwingung auf, bis ein Grenzzykel erreicht ist.</p>',
+      hamabe: '<p>Beim Modell von Hamabe koppelt die Reibkraft $\\mu N$ zwei Bewegungsrichtungen. Die Steifigkeitsmatrix wird <b>unsymmetrisch</b>:</p>$$\\begin{pmatrix}K_{11} & -k + \\mu q\\\\ -k & K_{22}\\end{pmatrix}$$' +
+        '<p>Mit $\\mathbf x = \\mathbf x_0 e^{\\lambda t}$ und ohne Dämpfung: $\\lambda^4 + (K_{11} + K_{22})\\lambda^2 + K_{11}K_{22} - k^2 + k\\mu q = 0$, also</p>$$\\lambda^2 = -\\frac{K_{11} + K_{22}}{2} \\pm \\sqrt{\\frac{(K_{11} + K_{22})^2}{4} - K_{11}K_{22} + k^2 - k\\mu q}$$' +
+        '<p>Solange die Wurzel reell ist: vier rein imaginäre Eigenwerte. Wird sie negativ, sind die $\\lambda$ komplex, zwei davon mit positivem Realteil: <b>Modenkopplungs-Instabilität</b>, auch ohne fallende Kennlinie. Vorlesung: $\\mu_{krit} = 0{,}4525$.</p>'
+    },
     formulas: [
-      { topic: 'reibschwinger', name: 'Gleiten', f: 'm·ẍ + c·x + R_G·sign(ẋ − v) = 0', tex: 'm\\ddot x + c\\,x + R_G\\,\\operatorname{sign}(\\dot x - v) = 0' },
-      { topic: 'stickslip', name: 'Phasenkurven (ẋ < v)', f: '(x₂/ω)² + (x₁ − R_G/c)² = C₁', tex: '\\left(\\frac{x_2}{\\omega}\\right)^2 + \\left(x_1 - \\frac{R_G}{c}\\right)^2 = C_1' },
-      { topic: 'stickslip', name: 'Phasenkurven (ẋ > v)', f: '(x₂/ω)² + (x₁ + R_G/c)² = C₂', tex: '\\left(\\frac{x_2}{\\omega}\\right)^2 + \\left(x_1 + \\frac{R_G}{c}\\right)^2 = C_2' },
-      { topic: 'fallend', name: 'Jacobi fallende Kennlinie', f: 'J = [[0, 1], [−c/m, A]],   A = −b/m − (1/m)·∂R/∂x₂', tex: '\\mathbf J = \\begin{pmatrix}0 & 1\\\\ -\\frac{c}{m} & A\\end{pmatrix},\\quad A = -\\frac{b}{m} - \\frac1m\\left.\\frac{\\partial R}{\\partial x_2}\\right|_{v_{rel}=-v}' },
-      { topic: 'fallend', name: 'Eigenwerte', f: 'λ = A/2 ± √(A²/4 − c/m)', tex: '\\lambda_{1,2} = \\frac A2 \\pm \\sqrt{\\frac{A^2}{4} - \\frac cm}' },
-      { topic: 'hamabe', name: 'Hamabe Beispiel', f: 'λ² = −41/2 ± √(45,25 − 100μ)  (in 1/s²)', tex: '\\lambda_{1,2}^2 = -\\frac{41}{2} \\pm \\sqrt{45{,}25 - 100\\mu}\\quad\\left[\\tfrac{1}{s^2}\\right]' }
+      { topic: 'reibschwinger', name: 'Gleiten', tex: 'm\\ddot x + c\\,x + R_G\\,\\operatorname{sign}(\\dot x - v) = 0' },
+      { topic: 'reibschwinger', name: 'Haften', tex: '\\dot x = v,\\quad |c\\,x| < H' },
+      { topic: 'stickslip', name: 'Phasenkurven (ẋ < v)', tex: '\\left(\\frac{x_2}{\\omega}\\right)^2 + \\left(x_1 - \\frac{R_G}{c}\\right)^2 = C_1' },
+      { topic: 'stickslip', name: 'Phasenkurven (ẋ > v)', tex: '\\left(\\frac{x_2}{\\omega}\\right)^2 + \\left(x_1 + \\frac{R_G}{c}\\right)^2 = C_2' },
+      { topic: 'fallend', name: 'Jacobi fallende Kennlinie', tex: '\\mathbf J = \\begin{pmatrix}0 & 1\\\\ -\\frac{c}{m} & A\\end{pmatrix},\\quad A = -\\frac{b}{m} - \\frac1m\\left.\\frac{\\partial R}{\\partial x_2}\\right|_{v_{rel}=-v}' },
+      { topic: 'fallend', name: 'Eigenwerte', tex: '\\lambda_{1,2} = \\frac A2 \\pm \\sqrt{\\frac{A^2}{4} - \\frac cm}' },
+      { topic: 'hamabe', name: 'Hamabe', tex: '\\lambda^2 = -\\frac{K_{11}+K_{22}}{2} \\pm \\sqrt{\\frac{(K_{11}+K_{22})^2}{4} - K_{11}K_{22} + k^2 - k\\mu q}' },
+      { topic: 'hamabe', name: 'Vorlesungsbeispiel', tex: '\\lambda_{1,2}^2 = -\\frac{41}{2} \\pm \\sqrt{45{,}25 - 100\\mu},\\quad \\mu_{krit} = 0{,}4525' }
     ],
     cards: [
-      { topic: 'reibschwinger', front: 'Wann haftet der Reibschwinger auf dem Band?', back: 'Wenn die Masse Bandgeschwindigkeit hat (ẋ = v) und die Federkraft die Haftkraft nicht überschreitet: <b>|c·x| < H</b>.' },
-      { topic: 'stickslip', front: 'Wie sehen die Phasenkurven des Coulomb Reibschwingers aus?', back: 'Ellipsen um <b>(R_G/c, 0)</b> für ẋ < v und um (−R_G/c, 0) für ẋ > v. An der Linie x₂ = v wechselt die DGL. Stick-Slip: Grenzzykel aus Haftstück und Ellipsenbogen.' },
-      { topic: 'fallend', front: 'Warum kann eine fallende Reibkennlinie instabil machen?', back: 'Die Steigung der Reibkraft wirkt wie eine Dämpfung. Ist <b>∂R/∂x₂ < −b</b>, wird A > 0 und die Eigenwerte haben positiven Realteil: die Schwingung klingt auf, bis ein Grenzzykel erreicht ist.' },
-      { topic: 'hamabe', front: 'Was ist Modenkopplung?', back: 'Reibung koppelt zwei Freiheitsgrade unsymmetrisch. Wenn zwei Eigenfrequenzen zusammenlaufen, entstehen komplexe Eigenwerte mit positivem Realteil: <b>Instabilität ohne fallende Kennlinie</b> (Hamabe: μ > 0,4525).' }
+      { topic: 'reibschwinger', front: 'Wann haftet der Reibschwinger auf dem Band?', back: 'Wenn $\\dot x = v$ und die Federkraft die Haftkraft nicht überschreitet: $|c\\,x| < H$.' },
+      { topic: 'stickslip', front: 'Wie sehen die Phasenkurven des Coulomb Reibschwingers aus?', back: 'Ellipsen um $(R_G/c, 0)$ für $\\dot x < v$ und um $(-R_G/c, 0)$ für $\\dot x > v$. Stick-Slip: Grenzzykel aus Haftstück und Ellipsenbogen.' },
+      { topic: 'fallend', front: 'Warum kann eine fallende Reibkennlinie instabil machen?', back: 'Sie wirkt wie negative Dämpfung. Ist $\\partial R/\\partial x_2 < -b$, wird $A > 0$ und die Schwingung klingt auf.' },
+      { topic: 'hamabe', front: 'Was ist Modenkopplung?', back: 'Reibung koppelt zwei Freiheitsgrade unsymmetrisch. Ab einem kritischen $\\mu$ werden die Eigenwerte komplex mit positivem Realteil.' }
+    ],
+    multi: [
+      { topic: 'stickslip', q: 'Was gehört zum Stick-Slip Grenzzykel?', right: ['Ein Haftstück entlang $x_2 = v$', 'Ein Gleitstück auf einer Ellipse um $R_G/c$', 'Losreißen, wenn $c\\,x = H$'], wrong: ['Eine Ellipse um den Ursprung', 'Haften bei $x_2 = 0$', 'Losreißen, wenn $c\\,x = R_G$'] },
+      { topic: 'hamabe', q: 'Was gilt beim Hamabe Modell?', right: ['Die Steifigkeitsmatrix ist unsymmetrisch', 'Unterhalb von $\\mu_{krit}$ sind alle Eigenwerte rein imaginär', 'Die Instabilität braucht keine fallende Kennlinie'], wrong: ['Das System ist für jedes $\\mu$ stabil', 'Instabil schon für sehr kleine $\\mu$', 'Die Reibung wirkt nur als Dämpfung'] }
     ],
     statements: [
       { topic: 'stickslip', text: 'Das Knarren einer Tür lässt sich mit Stick-Slip erklären.', correct: true },
       { topic: 'fallend', text: 'Eine fallende Reibkennlinie kann wie negative Dämpfung wirken.', correct: true },
-      { topic: 'hamabe', text: 'Im Hamabe Modell wird das System für μ < 0,4525 instabil.', correct: false, why: 'Instabil oberhalb von μ = 0,4525.' },
-      { topic: 'reibschwinger', text: 'Beim Haften gilt ẋ = v.', correct: true }
+      { topic: 'hamabe', text: 'Im Hamabe Modell wird das System für $\\mu < 0{,}4525$ instabil.', correct: false, why: 'Instabil oberhalb von $\\mu = 0{,}4525$.' },
+      { topic: 'reibschwinger', text: 'Beim Haften gilt $\\dot x = v$.', correct: true },
+      { topic: 'reibschwinger', text: 'Beim Gleiten mit $\\dot x < v$ liegt die Gleichgewichtslage bei $x = -R_G/c$.', correct: false, why: 'Bei $+R_G/c$: das Band zieht die Masse nach vorne.' },
+      { topic: 'fallend', text: 'Mit genug viskoser Dämpfung $b$ kann man die Instabilität durch die fallende Kennlinie verhindern.', correct: true }
     ],
     mcq: [
-      { topic: 'stickslip', q: 'Um welchen Mittelpunkt liegen die Gleit-Ellipsen für ẋ < v?', options: ['(R_G/c, 0)', '(−R_G/c, 0)', '(0, v)', '(H/c, v)'] }
+      { topic: 'stickslip', q: 'Um welchen Mittelpunkt liegen die Gleit-Ellipsen für $\\dot x < v$?', options: ['$(R_G/c,\\ 0)$', '$(-R_G/c,\\ 0)$', '$(0,\\ v)$', '$(H/c,\\ v)$'] }
     ]
   },
   /* ===================================================================== */
@@ -536,36 +564,59 @@ SQ.inhalt = [
     world: 'Mathieu-Zitadelle', icon: '🏰', boss: 'Der Parameter-Phantom', bossIcon: '👻',
     summary: 'Hillsche und Mathieusche DGL, Stabilitätskarte, zwangserregtes Pendel, periodischer Reibwert, Stabilität des van der Pol Grenzzykels, Eliminierung des Dämpfungsterms.',
     topics: [
-      { id: 'hill_mathieu', name: 'Hill und Mathieu', summary: 'ÿ + (λ + Φ(t))y = 0. Hill: Φ periodisch. Mathieu: Φ = Φ₀cos Ωt. e^(λt) Ansatz funktioniert nicht.' },
-      { id: 'stabkarte', name: 'Stabilitätskarte', summary: 'Stabile Bereiche trotz λ − γ < 0 und sogar λ < 0, instabile Zungen trotz λ − γ > 0.' },
-      { id: 'beispiele8', name: 'Beispiele', summary: 'Zwangserregtes Pendel, periodischer Reibwert μ = μ_av(1 + ε cos ωt), van der Pol Grenzzykel.' },
-      { id: 'elimination', name: 'Eliminierung des Dämpfungsterms', summary: 'x = y·exp(−½∫p₁dτ) führt auf ÿ + (p₂ − ½ṗ₁ − ¼p₁²)y = 0.' }
+      { id: 'hill_mathieu', name: 'Hill und Mathieu', summary: '$\\ddot y + (\\lambda + \\Phi(t))y = 0$. Hill: $\\Phi$ periodisch. Mathieu: $\\Phi = \\gamma\\cos t$.' },
+      { id: 'stabkarte', name: 'Stabilitätskarte', summary: 'Instabile Zungen bei $\\lambda \\approx n^2/4$, stabile Bereiche sogar für $\\lambda < 0$.' },
+      { id: 'beispiele8', name: 'Beispiele', summary: 'Zwangserregtes Pendel, periodischer Reibwert, Stabilität des van der Pol Grenzzykels.' },
+      { id: 'elimination', name: 'Eliminierung des Dämpfungsterms', summary: '$x = y\\,e^{-\\frac12\\int p_1}$ führt auf $\\ddot y + (p_2 - \\tfrac12\\dot p_1 - \\tfrac14 p_1^2)y = 0$.' }
     ],
+    nudges: {
+      hill_mathieu: 'Ist der zeitabhängige Teil beliebig periodisch oder genau eine Kosinusschwingung?',
+      stabkarte: 'Liegt der Punkt in einer der Zungen um $\\lambda = 1/4$ oder $\\lambda = 1$, oder unterhalb der Kurve $\\lambda = -\\gamma^2/2$?',
+      beispiele8: 'Bring die Gleichung auf die Form $\\ddot x + (\\lambda + \\gamma\\cos\\tau)x = 0$. Welche Größe gehört zu $\\lambda$, welche zu $\\gamma$?',
+      elimination: 'Leite $x = y\\,A(t)$ zweimal ab und sorge dafür, dass der $\\dot y$ Term verschwindet.'
+    },
+    lessons: {
+      hill_mathieu: '<p>Lineare Schwingungen mit <b>zeitabhängiger Steifigkeit</b>:</p>$$\\ddot y + \\left(\\lambda + \\Phi(t)\\right)y = 0$$' +
+        '<ul><li><b>Hillsche DGL:</b> $\\Phi(t + T) = \\Phi(t)$ beliebig periodisch</li><li><b>Mathieusche DGL:</b> $\\Phi = \\gamma\\cos t$, also $\\ddot x + (\\lambda + \\gamma\\cos t)x = 0$</li></ul>' +
+        '<p>Die Gleichungen sind <b>linear</b>, aber der Ansatz $e^{\\lambda t}$ funktioniert nicht, weil die Koeffizienten von der Zeit abhängen. Stabilität ist nicht einfach ablesbar. Man spricht von <b>parametererregten Schwingungen</b> (Beispiel: Schaukeln durch Aufstehen und Hinsetzen).</p>',
+      stabkarte: '<p>Die <b>Stabilitätskarte</b> der Mathieu DGL zeigt in der $(\\lambda, \\gamma)$ Ebene stabile und instabile Gebiete. Für kleine $\\gamma$ beginnen instabile <b>Zungen</b> bei $\\lambda = n^2/4$ ($\\tfrac14$, $1$, $\\tfrac94$, …).</p>' +
+        '<p>Näherungen der Grenzen:</p>$$\\lambda_1 = -\\tfrac12\\gamma^2,\\quad \\lambda_{2,3} = \\tfrac14 \\mp \\tfrac{\\gamma}{2},\\quad \\lambda_4 = 1 - \\tfrac{\\gamma^2}{12},\\quad \\lambda_5 = 1 + \\tfrac{5\\gamma^2}{12}$$' +
+        '<ul><li>Instabil zwischen $\\lambda_2$ und $\\lambda_3$ (erste Zunge), zwischen $\\lambda_4$ und $\\lambda_5$ (zweite Zunge) und unterhalb $\\lambda_1$</li><li>Überraschung 1: stabil, obwohl $\\lambda - \\gamma < 0$</li><li>Überraschung 2: instabil, obwohl $\\lambda - \\gamma > 0$</li><li>Überraschung 3: <b>stabil sogar für $\\lambda < 0$</b> (zwischen $\\lambda_1$ und $\\lambda_2$, wenn $\\gamma > 1/2$): ein umgedrehtes Pendel kann durch Rütteln stehen bleiben</li></ul>',
+      beispiele8: '<ul><li><b>Zwangserregtes Pendel</b> (Aufhängung schwingt mit $a = a_0\\cos\\Omega t$): $$\\ddot\\varphi + \\frac1l\\left(g - a_0\\Omega^2\\sin\\alpha\\cos\\Omega t\\right)\\varphi = \\dots$$ Mit $\\tau = \\Omega t$: $\\lambda = \\dfrac{g}{l\\Omega^2}$, $\\gamma = -\\dfrac{a_0\\sin\\alpha}{l}$.</li>' +
+        '<li><b>Periodischer Reibwert</b> $\\mu = \\mu_{av}(1 + \\varepsilon\\cos\\omega t)$ im Modenkopplungsmodell</li>' +
+        '<li><b>Van der Pol Grenzzykel</b> $\\tilde x = 2\\cos t$: Die Störung $u$ erfüllt $\\ddot u + \\delta(1 + 2\\cos 2t)\\dot u + (1 - 4\\delta\\sin 2t)u = 0$, eine DGL mit periodischen Koeffizienten. Ihre Stabilität ist die Stabilität des Grenzzykels.</li></ul>',
+      elimination: '<p>Allgemein $\\ddot x + p_1(t)\\dot x + p_2(t)x = 0$. Mit der Transformation</p>$$x(t) = y(t)\\exp\\left(-\\tfrac12\\int_0^t p_1(\\tau)\\,d\\tau\\right)$$<p>verschwindet der $\\dot y$ Term und es bleibt die Hill Form:</p>$$\\ddot y + \\left(p_2 - \\tfrac12\\dot p_1 - \\tfrac14 p_1^2\\right)y = 0$$' +
+        '<p class="muted">Beispiel konstante Dämpfung $p_1 = 2\\delta$: $\\dot p_1 = 0$, der konstante Anteil sinkt um $\\delta^2$.</p>'
+    },
     formulas: [
-      { topic: 'hill_mathieu', name: 'Hillsche DGL', f: 'ÿ + (λ + Φ(t))·y = 0,   Φ(t + T) = Φ(t)', tex: '\\ddot y + \\left(\\lambda + \\Phi(t)\\right)y = 0,\\quad \\Phi(t+T) = \\Phi(t)' },
-      { topic: 'hill_mathieu', name: 'Mathieusche DGL', f: 'ẍ + (λ + γ·cos t)·x = 0', tex: '\\ddot x + \\left(\\lambda + \\gamma\\cos t\\right)x = 0' },
-      { topic: 'stabkarte', name: 'Näherung Stabilitätsgrenzen', f: 'λ = −½γ²,   ¼ ± γ/2,   1 − γ²/12,   1 + 5γ²/12', tex: '\\lambda = -\\tfrac12\\gamma^2,\\quad \\tfrac14 \\pm \\tfrac{\\gamma}{2},\\quad 1 - \\tfrac{\\gamma^2}{12},\\quad 1 + \\tfrac{5\\gamma^2}{12}' },
-      { topic: 'beispiele8', name: 'Zwangserregtes Pendel', f: 'φ̈ + (1/l)(g − a₀Ω²sin α·cos Ωt)φ = −(a₀Ω²/l)cos α·cos Ωt', tex: '\\ddot\\varphi + \\frac1l\\left(g - a_0\\Omega^2\\sin\\alpha\\cos\\Omega t\\right)\\varphi = -\\frac{a_0\\Omega^2}{l}\\cos\\alpha\\cos\\Omega t' },
-      { topic: 'beispiele8', name: 'Van der Pol', f: 'ẍ − δ(1 − x²)ẋ + x = 0  →  x ≈ 2cos t', tex: '\\ddot x - \\delta(1 - x^2)\\dot x + x = 0 \\;\\Rightarrow\\; x \\approx 2\\cos t' },
-      { topic: 'beispiele8', name: 'Störung des Grenzzykels', f: 'ü + δ(1 + 2cos 2t)u̇ + (1 − 4δ sin 2t)u = 0', tex: '\\ddot u + \\delta(1 + 2\\cos 2t)\\dot u + (1 - 4\\delta\\sin 2t)u = 0' },
-      { topic: 'elimination', name: 'Transformation', f: 'x(t) = y(t)·exp(−½∫₀ᵗ p₁(τ)dτ)', tex: 'x(t) = y(t)\\exp\\left(-\\tfrac12\\int_0^t p_1(\\tau)\\,d\\tau\\right)' },
-      { topic: 'elimination', name: 'Ergebnis', f: 'ÿ + (p₂ − ½ṗ₁ − ¼p₁²)·y = 0', tex: '\\ddot y + \\left(p_2 - \\tfrac12\\dot p_1 - \\tfrac14 p_1^2\\right)y = 0' }
+      { topic: 'hill_mathieu', name: 'Hillsche DGL', tex: '\\ddot y + \\left(\\lambda + \\Phi(t)\\right)y = 0,\\quad \\Phi(t+T) = \\Phi(t)' },
+      { topic: 'hill_mathieu', name: 'Mathieusche DGL', tex: '\\ddot x + \\left(\\lambda + \\gamma\\cos t\\right)x = 0' },
+      { topic: 'stabkarte', name: 'Näherung Stabilitätsgrenzen', tex: '\\lambda_1 = -\\tfrac12\\gamma^2,\\quad \\lambda_{2,3} = \\tfrac14 \\mp \\tfrac{\\gamma}{2},\\quad \\lambda_4 = 1 - \\tfrac{\\gamma^2}{12},\\quad \\lambda_5 = 1 + \\tfrac{5\\gamma^2}{12}' },
+      { topic: 'beispiele8', name: 'Zwangserregtes Pendel', tex: '\\ddot\\varphi + \\frac1l\\left(g - a_0\\Omega^2\\sin\\alpha\\cos\\Omega t\\right)\\varphi = -\\frac{a_0\\Omega^2}{l}\\cos\\alpha\\cos\\Omega t' },
+      { topic: 'beispiele8', name: 'Störung des van der Pol Grenzzykels', tex: '\\ddot u + \\delta(1 + 2\\cos 2t)\\dot u + (1 - 4\\delta\\sin 2t)u = 0' },
+      { topic: 'elimination', name: 'Transformation', tex: 'x(t) = y(t)\\exp\\left(-\\tfrac12\\int_0^t p_1(\\tau)\\,d\\tau\\right)' },
+      { topic: 'elimination', name: 'Ergebnis', tex: '\\ddot y + \\left(p_2 - \\tfrac12\\dot p_1 - \\tfrac14 p_1^2\\right)y = 0' }
     ],
     cards: [
-      { topic: 'hill_mathieu', front: 'Was unterscheidet Hillsche und Mathieusche DGL?', back: 'Beide: ÿ + (λ + Φ(t))y = 0. <b>Hill</b>: Φ beliebig periodisch. <b>Mathieu</b>: Φ harmonisch, Φ₀cos Ωt.' },
-      { topic: 'hill_mathieu', front: 'Warum funktioniert der e^(λt) Ansatz bei periodischen Koeffizienten nicht?', back: 'λ würde zeitabhängig. Dann ist ÿ ≠ λ²y, weil Ableitungen von λ(t) dazukommen. Stabilitätsaussagen sind nicht ohne Weiteres möglich.' },
-      { topic: 'stabkarte', front: 'Welche Überraschungen zeigt die Stabilitätskarte der Mathieu DGL?', back: '1) stabile Bereiche obwohl λ − γ < 0<br>2) instabile Bereiche obwohl λ − γ > 0<br>3) stabile Bereiche sogar für <b>λ < 0</b>' },
-      { topic: 'beispiele8', front: 'Wie untersucht man die Stabilität des van der Pol Grenzzykels?', back: 'Störungsansatz x = x̃ + u um x̃ = 2cos t, linearisieren in u. Ergebnis ist eine DGL mit <b>periodischen Koeffizienten</b> (parametererregt). Ihre Stabilität = Stabilität des Grenzzykels.' },
-      { topic: 'elimination', front: 'Wie eliminiert man den ẋ Term aus ẍ + p₁(t)ẋ + p₂(t)x = 0?', back: 'x = y·exp(−½∫p₁dτ) einsetzen. Ergebnis: <b>ÿ + (p₂ − ½ṗ₁ − ¼p₁²)y = 0</b>, also Hill Form.' }
+      { topic: 'hill_mathieu', front: 'Was unterscheidet Hillsche und Mathieusche DGL?', back: 'Hill: $\\Phi(t)$ beliebig periodisch. Mathieu: $\\Phi = \\gamma\\cos t$.' },
+      { topic: 'stabkarte', front: 'Welche Überraschungen zeigt die Stabilitätskarte?', back: 'Stabil trotz $\\lambda - \\gamma < 0$, instabil trotz $\\lambda - \\gamma > 0$, stabil sogar für $\\lambda < 0$.' },
+      { topic: 'beispiele8', front: 'Wie untersucht man die Stabilität des van der Pol Grenzzykels?', back: 'Störung $x = \\tilde x + u$, linearisieren: DGL mit periodischen Koeffizienten. Deren Stabilität = Stabilität des Grenzzykels.' },
+      { topic: 'elimination', front: 'Wie eliminiert man den $\\dot x$ Term?', back: '$x = y\\exp(-\\tfrac12\\int p_1)$ ergibt $\\ddot y + (p_2 - \\tfrac12\\dot p_1 - \\tfrac14 p_1^2)y = 0$.' }
+    ],
+    multi: [
+      { topic: 'stabkarte', q: 'Welche Aussagen zur Mathieu Stabilitätskarte stimmen?', right: ['Es gibt stabile Bereiche mit $\\lambda < 0$', 'Es gibt instabile Bereiche mit $\\lambda > \\gamma$', 'Die erste Zunge beginnt bei $\\lambda = 1/4$'], wrong: ['Für $\\lambda > \\gamma$ ist immer alles stabil', 'Für $\\lambda < 0$ ist immer alles instabil', 'Die erste Zunge beginnt bei $\\lambda = 1$'] },
+      { topic: 'hill_mathieu', q: 'Was gilt für $\\ddot x + (\\lambda + \\gamma\\cos t)x = 0$?', right: ['Sie ist linear', 'Sie hat einen periodischen Koeffizienten', 'Der Ansatz $e^{\\lambda t}$ mit konstantem $\\lambda$ funktioniert nicht direkt'], wrong: ['Sie ist nichtlinear', 'Sie ist autonom', 'Superposition gilt nicht'] }
     ],
     statements: [
-      { topic: 'stabkarte', text: 'Bei der Mathieu DGL gibt es stabile Bereiche mit λ < 0.', correct: true },
-      { topic: 'stabkarte', text: 'Wenn λ > γ, ist die Mathieu DGL immer stabil.', correct: false, why: 'Es gibt instabile Zungen trotz λ − γ > 0.' },
+      { topic: 'stabkarte', text: 'Bei der Mathieu DGL gibt es stabile Bereiche mit $\\lambda < 0$.', correct: true },
+      { topic: 'stabkarte', text: 'Wenn $\\lambda > \\gamma$, ist die Mathieu DGL immer stabil.', correct: false, why: 'Es gibt instabile Zungen trotz $\\lambda - \\gamma > 0$.' },
       { topic: 'hill_mathieu', text: 'Die Mathieu DGL ist linear.', correct: true },
-      { topic: 'beispiele8', text: 'Die Stabilität eines Grenzzykels führt auf eine DGL mit periodischen Koeffizienten.', correct: true }
+      { topic: 'beispiele8', text: 'Die Stabilität eines Grenzzykels führt auf eine DGL mit periodischen Koeffizienten.', correct: true },
+      { topic: 'elimination', text: 'Durch die Transformation $x = y\\exp(-\\tfrac12\\int p_1)$ verschwindet der Dämpfungsterm.', correct: true },
+      { topic: 'hill_mathieu', text: 'Bei der Hillschen DGL muss $\\Phi(t)$ eine reine Kosinusfunktion sein.', correct: false, why: 'Das ist der Spezialfall Mathieu, Hill erlaubt jede periodische Funktion.' }
     ],
     mcq: [
-      { topic: 'beispiele8', q: 'Welche Amplitude liefert die Fourier-Näherung für den van der Pol Grenzzykel?', options: ['A₁ = 2', 'A₁ = 1', 'A₁ = 2/√3', 'A₁ = δ'] }
+      { topic: 'beispiele8', q: 'Welche Amplitude liefert die Fourier-Näherung für den van der Pol Grenzzykel?', options: ['$A_1 = 2$', '$A_1 = 1$', '$A_1 = 2/\\sqrt3$', '$A_1 = \\delta$'] }
     ]
   }
 ];
