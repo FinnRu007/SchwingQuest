@@ -1,0 +1,51 @@
+const fs=require('fs'),vm=require('vm'),path=require('path');
+const root=process.argv[2]||path.join(__dirname,'..');
+const store={};
+const ctx={console,Math,JSON,Date,performance:{now:()=>Date.now()},localStorage:{getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v},document:{},requestAnimationFrame:()=>0};
+ctx.window=ctx; vm.createContext(ctx);
+for(const f of ['js/util.js','js/state.js','data/inhalt.js','js/plots.js','js/tasks.js','js/content.js','js/skills.js','data/welt1.js','js/game.js'])
+  vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),ctx,{filename:f});
+const SQ=ctx.SQ; SQ.inhalt.forEach(w=>{ if(!SQ.content.templates.some(t=>t.world===w.id)) SQ.content.registerGeneric(w); });
+const U=SQ.util; let errs=0; const counts={};
+const err=(id,m,t)=>{errs++; if(errs<40) console.log('FEHLER',id,m, t?JSON.stringify(t).slice(0,300):'');};
+for(const tpl of SQ.content.templates){
+  counts[tpl.type]=(counts[tpl.type]||0)+1;
+  for(let i=0;i<300;i++){
+    const R=U.makeRng(i*7919+13); let t;
+    try{ t=tpl.gen(R);}catch(e){err(tpl.id,'gen wirft '+e.message);break;}
+    const type=t.type||tpl.type; const topic=t.topic||tpl.topic;
+    if(!topic||topic==='*') err(tpl.id,'kein Thema');
+    if(type!=='card' && !t.prompt) err(tpl.id,'kein prompt');
+    if(type==='number'){ if(!isFinite(t.answer)) err(tpl.id,'answer nicht endlich',t); if(!t.explain) err(tpl.id,'keine Erklärung'); }
+    if(type==='mc'){ if(!(t.correctIndex>=0&&t.correctIndex<t.options.length)) err(tpl.id,'correctIndex',t); if(new Set(t.options).size!==t.options.length) err(tpl.id,'doppelte Optionen',t); if(t.options.length<3) err(tpl.id,'zu wenige Optionen',t);}
+    if(type==='formula'){ const pool=t.pool.slice(); for(const tk of t.target){const k=pool.indexOf(tk); if(k<0) err(tpl.id,'Token fehlt '+tk); else pool.splice(k,1);} 
+       const extra=pool; // Ablenker dürfen keine gleichwertige Alternative erzeugen: prüfe dass target != eine Permutation mit Ablenker
+    }
+    if(type==='graph'){ if(!(t.correctIndex>=0&&t.correctIndex<t.plots.length)) err(tpl.id,'graph idx'); for(const p of t.plots) for(const s of p.series) if(s.y.some(v=>!isFinite(v)&&v!==null)) err(tpl.id,'NaN im Plot'); }
+    if(type==='tf'){ if(t.items.length!==4) err(tpl.id,'tf Anzahl'); if(t.items.every(x=>x.correct)||t.items.every(x=>!x.correct)) err(tpl.id,'tf alle gleich'); }
+    if(type==='sim'){ const p={}; t.sim.params.forEach(q=>p[q.key]=q.value); const r=t.sim.goal(p); if(!r||typeof r.ok!=='boolean') err(tpl.id,'goal'); }
+  }
+}
+console.log('Vorlagen:',SQ.content.templates.length,counts,'Fehler:',errs);
+// Sim-Lösbarkeit: Brute force über Slider-Raster
+for(const tpl of SQ.content.templates.filter(t=>t.type==='sim')){
+  for(let i=0;i<30;i++){
+    const t=tpl.gen(U.makeRng(i*31+1)); const ps=t.sim.params;
+    const grids=ps.map(q=>{const a=[]; for(let v=q.min; v<=q.max+1e-9; v+=q.step) a.push(+v.toFixed(6)); return a;});
+    let ok=false, n=0;
+    const rec=(k,p)=>{ if(ok) return; if(k===ps.length){ n++; if(t.sim.goal(Object.assign({},p)).ok) ok=true; return;} 
+      const g=grids[k]; const stepBy = tpl.id==='w1_s_duffing'?1:1; for(let j=0;j<g.length && !ok;j+=stepBy){ p[ps[k].key]=g[j]; rec(k+1,p);} };
+    rec(0,{});
+    if(!ok){ errs++; console.log('SIM unlösbar',tpl.id,i,JSON.stringify(ps)); }
+  }
+  console.log('sim ok geprüft',tpl.id);
+}
+// Startwert soll nicht schon Lösung sein
+for(const tpl of SQ.content.templates.filter(t=>t.type==='sim')){ let pre=0; for(let i=0;i<50;i++){const t=tpl.gen(U.makeRng(i+500)); const p={}; t.sim.params.forEach(q=>p[q.key]=q.value); if(t.sim.goal(p).ok) pre++;} console.log(tpl.id,'Startwert schon gelöst in',pre,'/50'); }
+// Formel-Normalisierung
+const N=SQ.tasks.normalizeFormula;
+console.log(N(['m·ẍ','+','b·ẋ','+','c·x','=','F(t)','+','m·g'])===N(['c·x','+','m·ẍ','+','b·ẋ','=','m·g','+','F(t)']), N(['T','=','2π','/','ω'])===N(['2π','/','ω','=','T']), N(['T','=','2π','/','ω'])!==N(['T','=','ω','/','2π']));
+console.log('parse', U.parseNum('1,5'), U.parseNum('2π'), U.parseNum('√2'), U.parseNum('3e-2'), U.parseNum('1/4'), U.parseNum('2*10^3'), U.parseNum('abc'), U.parseNum('-0,25'));
+// Picker
+const st=SQ.state; for(let i=0;i<50;i++){ const r=SQ.content.pick({world:1,types:['mc','tf','graph'],recent:[]}); if(!r.task) console.log('pick fail'); }
+console.log('Fehler gesamt', errs);
