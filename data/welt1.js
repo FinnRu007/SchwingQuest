@@ -293,7 +293,7 @@
     { test: (D) => D < 0, txt: 'Aufklingende Schwingung (instabil)' }
   ];
   add({
-    id: 'w1_mc_Dclass', topic: 'normalform', type: 'mc',
+    id: 'w1_mc_Dclass', topic: 'normalform', type: 'mc', easy: true,
     gen(R) {
       const D = R.pick([0, 0.05, 0.2, 0.5, 0.8, 1, 1, 1.5, 3, -0.05]);
       const right = D_CLASSES.find((c) => c.test(D));
@@ -364,7 +364,7 @@
   });
 
   add({
-    id: 'w1_mc_ems', topic: 'ems', type: 'mc',
+    id: 'w1_mc_ems', topic: 'ems', type: 'mc', easy: true,
     gen(R) {
       const q = R.pick([
         { p: 'Welche Kraft liefert der Dämpfer im linearen EMS?', c: 'F_D = b·ẋ', w: ['F_D = b·x', 'F_D = b·ẍ', 'F_D = c·ẋ'] },
@@ -373,6 +373,41 @@
         { p: 'Was ist die Einheit der Dämpferkonstante b?', c: 'N·s/m', w: ['N/m', 'kg', '1/s'] }
       ]);
       return T.makeMc(R, { topic: 'ems', prompt: q.p, correct: q.c, wrong: q.w, explain: 'Linearer EMS: m·ẍ + b·ẋ + c·x = F(t) + m·g. Feder c·x, Dämpfer b·ẋ (b in N·s/m).' });
+    }
+  });
+
+  /* =================== Einstieg: leichte Fragen =================== */
+  const BASICS = [
+    { topic: 'ems', q: 'Was beschreibt ẋ beim Einmassenschwinger?', c: 'Die Geschwindigkeit der Masse', w: ['Die Beschleunigung', 'Die Auslenkung', 'Die Federkraft'] },
+    { topic: 'ems', q: 'Was beschreibt ẍ?', c: 'Die Beschleunigung', w: ['Die Geschwindigkeit', 'Die Auslenkung', 'Die Dämpfung'] },
+    { topic: 'ems', q: 'Wofür steht c im Einmassenschwinger?', c: 'Federsteifigkeit', w: ['Dämpferkonstante', 'Masse', 'Lichtgeschwindigkeit'] },
+    { topic: 'ems', q: 'Wofür steht b im Einmassenschwinger?', c: 'Dämpferkonstante', w: ['Federsteifigkeit', 'Breite der Masse', 'Bandgeschwindigkeit'] },
+    { topic: 'normalform', q: 'Welche Einheit hat die Eigenkreisfrequenz ω?', c: 'rad/s', w: ['Hz·m', 'N/m', 's'] },
+    { topic: 'normalform', q: 'Wie hängen Frequenz f und Periodendauer T zusammen?', c: 'f = 1/T', w: ['f = T', 'f = 2πT', 'f = T²'] },
+    { topic: 'normalform', q: 'Welcher Wert des Dämpfungsmaßes bedeutet "ungedämpft"?', c: 'D = 0', w: ['D = 1', 'D = 2', 'D = −1'] },
+    { topic: 'normalform', q: 'Was ist ω = √(c/m)?', c: 'Die Eigenkreisfrequenz', w: ['Das Dämpfungsmaß', 'Die Periodendauer', 'Die Amplitude'] },
+    { topic: 'linearitaet', q: 'Wie sieht die Kennlinie F(x) einer linearen Feder aus?', c: 'Eine Gerade durch den Ursprung', w: ['Eine Parabel', 'Eine Sinuskurve', 'Eine Stufe'] },
+    { topic: 'superposition', q: 'Was erlaubt das Superpositionsprinzip bei linearen Systemen?', c: 'Lösungen einzelner Anregungen zu addieren', w: ['Die Masse zu verdoppeln', 'Die Dämpfung wegzulassen', 'Nichtlineare Terme zu addieren'] },
+    { topic: 'kennlinien', q: 'Welche Feder wird mit größerer Auslenkung steifer?', c: 'Progressive Feder', w: ['Degressive Feder', 'Lineare Feder', 'Feder mit Lagerspiel'] },
+    { topic: 'kennlinien', q: 'Welche Kraft überträgt ein Lager innerhalb seines Spiels (|x| ≤ a)?', c: 'Keine, F = 0', w: ['F = c·x', 'F = c·a', 'Die Haftkraft'] },
+    { topic: 'ursachen', q: 'Was macht ein System nichtlinear?', c: 'Zum Beispiel eine gekrümmte Kennlinie oder Geometrie', w: ['Eine große Masse', 'Eine äußere Kraft F(t)', 'Ein konstantes Gewicht m·g'] },
+    { topic: 'loesung', q: 'Aus welchen zwei Teilen setzt sich die Lösung x(t) einer linearen DGL zusammen?', c: 'Homogene und partikuläre Lösung', w: ['Sinus und Kosinus', 'Masse und Feder', 'Real- und Imaginärteil'] }
+  ];
+  add({
+    id: 'w1_mc_basics', topic: 'ems', type: 'mc', easy: true, weight: 0.6,
+    gen(R) {
+      const b = R.weighted(BASICS, (x) => 0.3 + SQ.state.weakness(x.topic));
+      return T.makeMc(R, { topic: b.topic, prompt: b.q, correct: b.c, wrong: b.w, explain: 'Richtig ist: <b>' + b.c + '</b>' });
+    }
+  });
+  add({
+    id: 'w1_n_easy', topic: 'normalform', type: 'number', easy: true, weight: 0.6,
+    gen(R) {
+      const v = R.pick(['fT', 'wf', 'wcm']);
+      if (v === 'fT') { const T = R.pick([0.5, 0.25, 2, 4, 0.1]); return { prompt: 'Eine Schwingung hat die Periodendauer <b>T = ' + fmt(T) + ' s</b>. Wie groß ist die Frequenz f?', unit: 'Hz', unitText: 'Hz', answer: 1 / T, explain: 'f = 1/T = 1/' + fmt(T) + ' s = <b>' + fmt(1 / T) + ' Hz</b>' }; }
+      if (v === 'wf') { const f = R.pick([1, 2, 5, 10, 50]); return { prompt: 'Frequenz <b>f = ' + f + ' Hz</b>. Wie groß ist die Kreisfrequenz ω? (2π darfst du als 2π eintippen)', unit: 'rad/s', unitText: 'rad/s', answer: 2 * Math.PI * f, explain: 'ω = 2π·f = <b>' + fmt(2 * Math.PI * f, 4) + ' rad/s</b>' }; }
+      const w = R.pick([2, 5, 10, 20]), m = R.pick([1, 2, 4]); const c = m * w * w;
+      return { prompt: 'Masse m = ' + m + ' kg, Feder c = ' + c + ' N/m. Berechne <b>ω = √(c/m)</b>.', unit: 'rad/s', unitText: 'rad/s', answer: w, explain: 'ω = √(' + c + '/' + m + ') = √' + (c / m) + ' = <b>' + w + ' rad/s</b>' };
     }
   });
 

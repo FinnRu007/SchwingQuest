@@ -1,21 +1,26 @@
 # Schwingungs-Quest
 
-Ein Lern-Roguelite im Browser für das Fach **Schwingungen** (Vorlesung 1 bis 8).
-Jede Vorlesung ist eine Welt mit eigenem Boss. Richtige Antworten sind Treffer, falsche kosten Lebenspunkte.
+Ein Jump-and-Run im Browser zum Lernen für das Fach **Schwingungen** (Vorlesung 1 bis 8).
+Jede Vorlesung ist eine Welt. Gegner, Tore und Maschinen lassen dich nur mit dem richtigen Wissen vorbei.
 
-## Starten
+**Spielen:** https://finnru007.github.io/SchwingQuest/ (oder `index.html` lokal per Doppelklick öffnen)
 
-`index.html` im Browser öffnen (Doppelklick reicht, kein Server nötig).
-Der Fortschritt wird im Browser gespeichert (localStorage). Unter *Fortschritt* lässt er sich exportieren und importieren.
+## Steuerung
+
+A/D oder Pfeiltasten laufen · Leertaste oder W springen · E benutzen · Esc Pause. Auf Touchgeräten erscheinen Bildschirmtasten.
 
 ## Spielprinzip
 
-- **Lauf:** 6 Etappen mit Wegwahl, danach der Boss. Stirbst du, ist der Lauf vorbei, Erfahrung und Lernfortschritt bleiben.
-- **Stationen:** Kampf (Quiz, Richtig/Falsch, Graphen), Rechen-Kampf, Graphen-Duell, Formel-Schmiede, Simulations-Rätsel, Karteikarten-Lager (heilt), Elite-Gegner, Boss mit drei Phasen.
-- **Aufgabentypen:** Multiple Choice, Richtig/Falsch wie in der Klausur, Zahleneingabe (Komma, π, √ erlaubt), Formeln aus Bausteinen bauen, Kurven erkennen, Feder/Masse/Dämpfer in einer Live-Simulation einstellen, Karteikarten.
-- **Zufall:** Alle Welt-Aufgaben sind parametrisiert. Zahlen, Varianten und Antwortreihenfolge werden jedes Mal neu gewürfelt.
-- **Wachstum:** XP und Level, Skillpunkte, ein Talent pro Konzept. Konzept-Talente setzen echte Beherrschung des Themas voraus.
-- **Spaced Repetition:** Jedes Thema hat eine Leitner-Box (Wiederholung nach 10 min, 1, 3, 7, 21 Tagen). Schwache und fällige Themen kommen häufiger dran, in späteren Welten auch als "Echo" aus alten Welten.
+- **Einstieg:** Jede Welt beginnt mit Hinweisschildern zu den Themen und leichten Fragen.
+- **Gegner:** Berührst du einen, stellt er dir eine Frage. Springst du ihm auf den Kopf, ist ein Fehler kostenlos.
+- **Rechen-Tore** öffnen sich nur mit dem richtigen Ergebnis. **Brücken-Maschinen** verlangen ein Simulationsrätsel (Feder, Masse, Dämpfer einstellen).
+- **Formel-Amboss:** Formel aus Bausteinen bauen, jede Formel ist eine Rune mit mehr Boss-Schaden. **Fragenblöcke** und **Truhen** geben Münzen und Heilung.
+- **Lagerfeuer** sind Checkpoints und heilen über Karteikarten.
+- **Boss:** In der Arena triffst du den Boss nur über Resonanz-Kristalle, also mit richtigen Antworten, und weichst dabei seinen Wellen aus.
+- **Zufall:** Level und alle Aufgaben werden jedes Mal neu gewürfelt.
+- **Wachstum:** XP, Level, Skillpunkte und ein Talent pro Konzept, das echte Beherrschung des Themas voraussetzt.
+- **Spaced Repetition:** Leitner-Boxen pro Thema (10 min, 1, 3, 7, 21 Tage). Schwache und fällige Themen kommen häufiger, in späteren Welten auch als Echo aus alten Welten.
+- **Speichern:** automatisch im Browser nach jeder Antwort und an Lagerfeuern, mit Sicherungskopie. Im Hauptmenü lässt sich der Spielstand als Datei sichern und laden (zum Mitnehmen auf andere Geräte).
 
 ## Aufbau
 
@@ -29,14 +34,14 @@ Der Fortschritt wird im Browser gespeichert (localStorage). Unter *Fortschritt* 
 | `js/tasks.js` | Darstellung und Auswertung aller Aufgabentypen, Simulation |
 | `js/plots.js` | RK4-Integrator und Canvas-Diagramme |
 | `js/skills.js` | Skilltree und Kampfwerte |
-| `js/game.js` | Lauf, Karte, Kämpfe, Stationen, Belohnungen |
+| `js/adventure.js` | Jump-and-Run: Levelgenerator, Physik, Objekte mit Aufgaben, Boss |
 | `js/ui.js` | Menüs, Weltenkarte, Bibliothek, Training, Fortschritt |
 
 ### Eine neue Welt hinzufügen
 
 1. Inhalte stehen schon in `data/inhalt.js`.
-2. `data/weltN.js` nach dem Muster von `welt1.js` anlegen: Gegner (`SQ.enemies[N]`) und Vorlagen mit `C.add({ id, world: N, topic, type, gen(R) { ... } })`.
-3. Am Ende `C.registerGeneric(...)` aufrufen und die Datei in `index.html` vor `js/game.js` einbinden.
+2. `data/weltN.js` nach dem Muster von `welt1.js` anlegen: Gegner (`SQ.enemies[N]`), leichte Einstiegsvorlagen (`easy: true`) und Vorlagen mit `C.add({ id, world: N, topic, type, gen(R) { ... } })`.
+3. Am Ende `C.registerGeneric(...)` aufrufen und die Datei in `index.html` vor `js/adventure.js` einbinden.
 4. Optional eigene Konzept-Talente in `js/skills.js` (`K.topicSkills`).
 
 Sobald eine Welt eigene Vorlagen hat, ist sie auf der Weltenkarte spielbar.
@@ -46,4 +51,4 @@ Sobald eine Welt eigene Vorlagen hat, ist sie auf der Weltenkarte spielbar.
 ```
 node test/smoke.js .
 ```
-prüft alle Aufgabengeneratoren (je 300 Zufallsvarianten) und ob jedes Simulations-Rätsel mit den Reglern lösbar ist.
+prüft alle Aufgabengeneratoren (je 300 Zufallsvarianten), ob jedes Simulations-Rätsel mit den Reglern lösbar ist und ob jedes erzeugte Level vollständig ist.

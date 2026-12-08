@@ -1,9 +1,9 @@
 const fs=require('fs'),vm=require('vm'),path=require('path');
 const root=process.argv[2]||path.join(__dirname,'..');
 const store={};
-const ctx={console,Math,JSON,Date,performance:{now:()=>Date.now()},localStorage:{getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v},document:{},requestAnimationFrame:()=>0};
+const ctx={console,Math,JSON,Date,performance:{now:()=>Date.now()},localStorage:{getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v},document:{addEventListener(){}},navigator:{},requestAnimationFrame:()=>0};
 ctx.window=ctx; vm.createContext(ctx);
-for(const f of ['js/util.js','js/state.js','data/inhalt.js','js/plots.js','js/tasks.js','js/content.js','js/skills.js','data/welt1.js','js/game.js'])
+for(const f of ['js/util.js','js/state.js','data/inhalt.js','js/plots.js','js/tasks.js','js/content.js','js/skills.js','data/welt1.js','js/adventure.js'])
   vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),ctx,{filename:f});
 const SQ=ctx.SQ; SQ.inhalt.forEach(w=>{ if(!SQ.content.templates.some(t=>t.world===w.id)) SQ.content.registerGeneric(w); });
 const U=SQ.util; let errs=0; const counts={};
@@ -48,4 +48,11 @@ console.log(N(['m·ẍ','+','b·ẋ','+','c·x','=','F(t)','+','m·g'])===N(['c�
 console.log('parse', U.parseNum('1,5'), U.parseNum('2π'), U.parseNum('√2'), U.parseNum('3e-2'), U.parseNum('1/4'), U.parseNum('2*10^3'), U.parseNum('abc'), U.parseNum('-0,25'));
 // Picker
 const st=SQ.state; for(let i=0;i<50;i++){ const r=SQ.content.pick({world:1,types:['mc','tf','graph'],recent:[]}); if(!r.task) console.log('pick fail'); }
+// Levelgenerator
+for(let sd=0; sd<200; sd++){ const L=SQ.adv._generate(1, sd*977+3); const types={}; L.ents.forEach(e=>types[e.type]=(types[e.type]||0)+1);
+  if(!types.boss||!types.gate||!types.lever||types.crystal!==3) { errs++; console.log('Level unvollständig', sd, JSON.stringify(types)); }
+  if(L.grid.some(c=>c.length!==17)) { errs++; console.log('Spaltenhöhe falsch'); }
+  if(sd===0) console.log('Level 0:', L.cols, 'Spalten', JSON.stringify(types)); }
+// leichte Aufgaben vorhanden
+for(let i=0;i<50;i++){ const r=SQ.content.pick({world:1,types:['mc','tf','graph'],easy:true}); if(!r.tpl.easy){errs++;console.log('nicht leicht',r.tpl.id);} }
 console.log('Fehler gesamt', errs);

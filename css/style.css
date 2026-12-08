@@ -287,6 +287,21 @@ b { color: #fff; }
 .toast.gold { border-color: var(--gold); }
 .toast.good { border-color: var(--green); }
 
+/* ---------- Jump-and-Run ---------- */
+.screen-adv { padding: 0.5em; }
+.adv-bar { display: flex; gap: 1em; align-items: center; max-width: 1280px; margin: 0 auto 0.4em; }
+.adv-wrap { position: relative; max-width: 1280px; margin: 0 auto; }
+.adv-canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 544; border-radius: 12px; box-shadow: var(--shadow); outline: none; background: #000; image-rendering: auto; }
+.adv-overlay { position: absolute; inset: 0; background: rgba(8, 10, 22, 0.72); backdrop-filter: blur(3px); border-radius: 12px; overflow-y: auto; display: flex; justify-content: center; align-items: flex-start; padding: 2% 2%; z-index: 5; }
+.adv-task { background: var(--panel); border: 1px solid rgba(242, 193, 78, 0.5); border-radius: var(--radius); padding: 1em 1.2em; width: min(820px, 100%); box-shadow: var(--shadow); margin: auto 0; }
+.adv-task-title { font-family: Georgia, serif; font-size: 1.35em; font-weight: 700; color: var(--gold); }
+.adv-task .task-meta { margin-top: 0.5em; }
+.adv-task .sim-scene, .adv-task .sim-plot { height: 160px; }
+.adv-task .graph-canvas { height: 140px; }
+.touchpad { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: space-between; padding: 0 10px; pointer-events: none; z-index: 4; }
+.touchpad > div { display: flex; gap: 10px; }
+.tp-btn { pointer-events: auto; width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); background: rgba(15,18,36,0.45); color: #fff; font-size: 1.5em; touch-action: none; user-select: none; }
+
 @media (max-width: 760px) {
   .map-layout { grid-template-columns: 1fr; }
   .run-side { position: static; }

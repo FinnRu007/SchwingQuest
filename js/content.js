@@ -84,7 +84,9 @@
     const recent = opts.recent || [];
     const types = opts.types;
     let echo = false;
-    let pool = C.templates.filter((t) => t.world === opts.world && types.includes(t.type));
+    let pool = C.templates.filter((t) => t.world === opts.world && types.includes(t.type) && (!opts.easy || t.easy));
+    if (opts.easy && !pool.length) pool = C.templates.filter((t) => t.world === opts.world && t.easy);
+    if (opts.easy) opts.echo = false;
 
     // Echo: schwache oder fällige Themen aus früheren Welten
     if (opts.echo !== false && opts.world > 1) {
