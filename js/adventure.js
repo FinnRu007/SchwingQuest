@@ -193,7 +193,7 @@
     const spotKinds = ['climb'].concat(R.shuffle(['climb', 'island', 'highpath', 'climb', 'tower', 'island', 'climb']));
     let spotI = 0;
     const hasChain = C.templates.some((tp) => tp.world === worldId && tp.type === 'chain');
-    const order = R.shuffle(['enemies', 'enemies', 'enemies', 'gaps', 'gaps', 'gate', 'gate', 'machine', 'forge', 'chest', 'stairs', 'spikes'].concat(hasChain ? ['golem', 'golem'] : []));
+    const order = R.shuffle(['enemies', 'enemies', 'enemies', 'gaps', 'gaps', 'gate', 'gate', 'machine', 'forge', 'chest', 'stairs', 'spikes'].concat(hasChain ? ['golem'] : []));
     // Simulations-Hebel nicht zweimal, Rechen-Tore verteilt
     SPOT[spotKinds[spotI++]]();
     order.forEach((sg, i) => {
@@ -532,7 +532,7 @@
   }
   function near(e, pad) { const p = G.p; return p.x < e.x + e.w + pad && p.x + p.w > e.x - pad && p.y < e.y + e.h + pad && p.y + p.h > e.y - pad; }
   let lastHint = 0;
-  function gateHint() { if (G.t - lastHint > 3) { lastHint = G.t; say('🔒 Ein Rechen-Tor. Drücke E, um es zu öffnen.', 2.5); } }
+  function gateHint() { if (G.t - lastHint > 3) { lastHint = G.t; say('🔒 Ein Wissens-Tor. Drücke E, um es zu öffnen.', 2.5); } }
   function bumpHead(hd) {
     if (tileAt(hd.tx, hd.ty) !== E_QB) return;
     const e = G.lvl.ents.find((q) => q.type === 'qblock' && q.tx === hd.tx && q.ty === hd.ty);
@@ -551,6 +551,7 @@
     let streak = 0;
     const fought = new Set();
     const freeFirst = stomp;
+    const pre = e.maxHp - e.hp;
     if (stomp) { e.hp -= 8; burst(e.x + e.w / 2, e.y, '#f2c14e', 10); }
     const arena = el('div', { class: 'battle-arena' });
     const drawArena = (hitEnemy, hitPlayer) => {
@@ -567,9 +568,9 @@
       drawArena();
       task({
         title: e.icon + ' Kampf: ' + e.name,
-        sub: first && freeFirst ? 'Volltreffer von oben! Der erste Fehler in diesem Kampf kostet nichts.' : 'Jede richtige Antwort ist ein Treffer, jede falsche trifft dich.',
+        sub: (first && pre > 0 ? 'Der Gegner ist noch angeschlagen aus eurem letzten Kampf (−' + pre + ' LP), du hattest dich zurückgezogen. ' : '') + (first && freeFirst ? 'Volltreffer von oben: Dein Sprung hat ihm 8 LP abgezogen, und der erste Fehler in diesem Kampf kostet nichts.' : 'Jede richtige Antwort ist ein Treffer, jede falsche trifft dich.'),
         header: () => arena,
-        types: ['mc', 'tf', 'graph', 'ms', 'pick', 'graph', 'pick'], easy: e.easy, noPenalty: first && freeFirst, dmg: 9, retreat: true,
+        types: ['mc', 'mc', 'mc', 'tf', 'graph', 'pick', 'ms'], easy: e.easy, noPenalty: first && freeFirst, dmg: 9, retreat: true,
         onAnswered: (ok, info) => {
           if (ok) {
             streak++;
@@ -665,7 +666,7 @@
   }
   function gateTask(e) {
     task({
-      title: '🧮 Rechen-Tor', sub: 'Das Tor öffnet sich nur mit dem richtigen Ergebnis. Rechne ruhig auf Papier.', types: e.easy ? ['mc', 'number'] : ['number'], easy: e.easy, dmg: 8,
+      title: '🔒 Wissens-Tor', sub: 'Das Tor öffnet sich nur mit der richtigen Antwort.', types: e.easy ? ['mc'] : ['mc', 'mc', 'ms', 'pick', 'graph', 'number'], easy: e.easy, dmg: 8,
       onResult: (ok) => { if (ok) { for (let y = e.ty0; y < e.ty1; y++) G.lvl.grid[e.tx][y] = E_EMPTY; burst(e.x + 16, e.y + e.h / 2, '#5bc0eb', 24); solve(e); } }
     });
   }
@@ -691,7 +692,7 @@
     if (e.used) { say('Hier hast du schon gerastet.', 2); return; }
     let n = 0, known = 0;
     const next = () => task({
-      title: '🔥 Lagerfeuer · Frage ' + (n + 1) + ' / 3', sub: 'Am Feuer wiederholst du deine schwächsten Themen. Jede richtige Antwort heilt dich um 15 LP. Falsche Antworten kosten nichts.', types: [['mc', 'tf'], ['ms', 'number'], ['tf', 'mc', 'graph']][n], noPenalty: true, retreat: false,
+      title: '🔥 Lagerfeuer · Frage ' + (n + 1) + ' / 3', sub: 'Am Feuer wiederholst du deine schwächsten Themen. Jede richtige Antwort heilt dich um 15 LP. Falsche Antworten kosten nichts.', types: [['mc', 'tf'], ['ms', 'mc'], ['tf', 'mc', 'graph', 'pick']][n], noPenalty: true, retreat: false,
       nextLabel: () => (n < 2 ? 'Nächste Frage ➜' : 'Ausruhen ➜'),
       onResult: (ok) => { n++; if (ok) { known++; G.save.hp = Math.min(G.maxHp, G.save.hp + 15); } if (n < 3) setTimeout(next, 30); else { e.used = true; say('🔥 Ausgeruht: ' + known + ' von 3 richtig, +' + 15 * known + ' LP.', 2.5); } }
     });
@@ -701,8 +702,8 @@
   /* ---------- Boss ---------- */
   const BOSS_PHASES = [
     { above: 0.66, types: ['mc', 'tf', 'graph', 'pick'], name: 'Phase 1: Verständnis', rate: 2.6 },
-    { above: 0.33, types: ['number', 'formula'], name: 'Phase 2: Rechnen und Formeln', rate: 2.1 },
-    { above: -1, types: ['sim', 'number', 'graph', 'pick'], name: 'Phase 3: Alles oder nichts', rate: 1.7 }
+    { above: 0.33, types: ['mc', 'ms', 'formula', 'pick', 'number'], name: 'Phase 2: Zusammenhänge und Formeln', rate: 2.1 },
+    { above: -1, types: ['sim', 'graph', 'pick', 'mc'], name: 'Phase 3: Alles oder nichts', rate: 1.7 }
   ];
   function enterArena(resume) {
     const a = G.lvl.arena;
@@ -1061,7 +1062,7 @@
         if (near(e, 30)) bubble(g, e.text, e.x + 17, e.y - 8);
         break;
       }
-      case 'gate': if (near(e, 50)) promptE(g, e.x + 16, e.y - 6, 'E: Rechen-Tor'); break;
+      case 'gate': if (near(e, 50)) promptE(g, e.x + 16, e.y - 6, 'E: Wissens-Tor'); break;
       case 'lever': {
         g.fillStyle = '#555c7a'; g.fillRect(e.x, e.y + 20, 32, 16); g.strokeStyle = e.done ? '#9bc53d' : '#f2c14e'; g.lineWidth = 4;
         g.beginPath(); g.moveTo(e.x + 16, e.y + 22); g.lineTo(e.x + 16 + (e.done ? 12 : -12), e.y + 2); g.stroke(); g.lineWidth = 1;

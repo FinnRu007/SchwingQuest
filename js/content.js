@@ -78,6 +78,18 @@
         }
       });
     }
+    if (w.concept && w.concept.length) {
+      C.add({
+        id: 'w' + w.id + '_concept', world: w.id, topic: '*', type: 'mc', generic: true, weight: 5,
+        gen(R, opts) {
+          const q = weakTopicPick(R, w.concept, opts);
+          const t = SQ.tasks.makeMc(R, { topic: q.topic, prompt: q.q, correct: q.right, wrong: q.wrong.map((x) => x[0]), explain: q.why });
+          t.whyWrong = q.wrong.map((x) => x[0] + ': ' + x[1]);
+          t.concept = true;
+          return t;
+        }
+      });
+    }
     if (w.multi && w.multi.length) {
       C.add({
         id: 'w' + w.id + '_ms', world: w.id, topic: '*', type: 'ms', generic: true, weight: 1,
@@ -126,6 +138,9 @@
     }
     const tpl = R.weighted(pool, (t) => {
       let w = t.weight * (0.25 + tplWeakness(t));
+      // Typen, die mehrfach in der Liste stehen, kommen häufiger; Rechnen nur selten, wenn es Alternativen gibt
+      w *= Math.max(1, types.filter((x) => x === t.type).length);
+      if (t.type === 'number' && new Set(types).size > 1) w *= 0.3;
       const idx = recent.lastIndexOf(t.id);
       if (idx >= 0) w *= idx >= recent.length - 2 ? 0.05 : 0.4;
       return w;

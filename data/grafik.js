@@ -5,7 +5,7 @@
 (function (SQ) {
   const U = SQ.util, fmt = U.fmt, P = SQ.plots, C = SQ.content;
   const n = (x, sig) => fmt(x, sig).replace(/,/g, '{,}').replace(/·10\^(-?\d+)/, '\\cdot 10^{$1}');
-  const add = (tpl) => C.add(Object.assign({ type: 'pick', weight: 1.4 }, tpl));
+  const add = (tpl) => C.add(Object.assign({ type: 'pick', weight: 1 }, tpl));
   const Y = '#f2c14e', GR = 'rgba(255,255,255,0.45)';
   function contours(F, xr, energies, color) {
     const out = [];
